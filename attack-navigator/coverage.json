@@ -1,0 +1,29 @@
+{
+  "name": "mssp-soc-lab detection coverage",
+  "domain": "enterprise-attack",
+  "description": "Auto-generated from detections/sigma by pipeline/attack_layer.py",
+  "versions": {
+    "layer": "4.5",
+    "navigator": "5.1.0"
+  },
+  "gradient": {
+    "colors": [
+      "#d6e9ff",
+      "#1f6feb"
+    ],
+    "minValue": 0,
+    "maxValue": 3
+  },
+  "techniques": [
+    {
+      "techniqueID": "T1027.010",
+      "score": 1,
+      "comment": "PowerShell Launched With Encoded Command"
+    },
+    {
+      "techniqueID": "T1059.001",
+      "score": 1,
+      "comment": "PowerShell Launched With Encoded Command"
+    }
+  ]
+}

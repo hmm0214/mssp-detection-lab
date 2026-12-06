@@ -1,0 +1,41 @@
+# Secrets — never commit
+.env
+*.env
+lab-credentials.csv
+*credentials*.csv
+*.pem
+*.key
+*.ppk
+aws-credentials*
+*apikey*
+
+# VM / large artifacts
+*.vmdk
+*.vmem
+*.vmsn
+*.iso
+*.ova
+*.raw
+*.dmp
+*.mem
+memdumps/
+pcaps/*.pcap
+pcaps/*.pcapng
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
+
+# Lab 2 specifics
+scripts/setup-vmnets-lab2.log
+scripts/vmnet-lab2-*.txt
+build/
+__pycache__/
+*.pyc
+.venv/
+venv/
+ai-triage/data/
+ai-triage/labels/*.local.*
+*.lic
+splunk.license

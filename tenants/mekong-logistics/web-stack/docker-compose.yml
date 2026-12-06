@@ -1,0 +1,24 @@
+# Mekong Logistics public web portal (deliberately vulnerable: OWASP Juice Shop).
+# nginx in front writes access/error logs to the host (/var/log/mekong-nginx),
+# where Elastic Agent and the Splunk UF pick them up.
+#
+#   sudo mkdir -p /var/log/mekong-nginx
+#   sudo docker compose up -d
+services:
+  juiceshop:
+    image: bkimminich/juice-shop:latest
+    container_name: mk-juiceshop
+    restart: unless-stopped
+    expose:
+      - "3000"
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: mk-nginx
+    restart: unless-stopped
+    depends_on: [juiceshop]
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - /var/log/mekong-nginx:/var/log/nginx

@@ -1,0 +1,31 @@
+[
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "User": "LOTUS\\an.nguyen",
+    "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "OriginalFileName": "PowerShell.EXE",
+    "CommandLine": "powershell.exe -NoP -W Hidden -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkA",
+    "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+    "_note": "Atomic Red Team T1059.001-style download cradle"
+  },
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "User": "LOTUS\\it.helpdesk",
+    "Image": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+    "OriginalFileName": "pwsh.dll",
+    "CommandLine": "\"C:\\Program Files\\PowerShell\\7\\pwsh.exe\" -EncodedCommand dwBoAG8AYQBtAGkA",
+    "ParentImage": "C:\\Windows\\explorer.exe"
+  },
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "User": "LOTUS\\an.nguyen",
+    "Image": "C:\\Users\\Public\\ps.exe",
+    "OriginalFileName": "PowerShell.EXE",
+    "CommandLine": "ps.exe /ec dwBoAG8AYQBtAGkA",
+    "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+    "_note": "renamed powershell binary, caught via OriginalFileName"
+  }
+]

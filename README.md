@@ -1,0 +1,122 @@
+# MSSP SOC Lab — Detection Engineering & AI-assisted Triage
+
+A self-built **Managed Security Service Provider (MSSP)** lab: one SOC team monitors two fictional customers with an EDR, two SIEMs and threat intelligence. Detections are managed as code with CI tests, and a local LLM drafts alert triage that a human analyst has to verify.
+
+> Status: 🚧 In progress — see [Roadmap](#roadmap) · Companion to my first lab, [wazuh-soc-lab](https://github.com/hmm0214/wazuh-soc-lab) (Wazuh, AD, OPNsense/Suricata, SOAR, AWS CloudTrail).
+
+## Why this lab
+
+
+| Capability | Where it is in this lab |
+|---|---|
+| SIEM operations (Splunk, Elastic) | Elastic Security **and** Splunk Enterprise, same data in both, SPL + ES\|QL |
+| EDR / XDR | Elastic Defend on every endpoint |
+| Threat Intelligence | MISP feeds → indicator-match rules in both SIEMs |
+| MSSP / multi-customer operations | 2 tenants, separated Kibana Spaces & Splunk indexes, per-customer SLA and monthly report |
+| Detection engineering, Sigma, ATT&CK | Sigma rules → CI lint + unit tests + conversion → automatic deployment |
+| Detection-as-Code | GitHub Actions pipeline, ATT&CK coverage layer generated on every commit |
+| AI in the SOC (verdict review) | Local LLM triage assistant, every verdict labelled by a human, accuracy measured |
+| IR process (NIST SP 800-61) | Playbooks, shift handover, incident reports per tenant |
+
+## Architecture
+
+```mermaid
+flowchart TB
+    subgraph HOST["💻 Host (Windows)"]
+        OLL["Ollama LLM (GPU)<br/>ai-triage service"]
+        RUN["GitHub self-hosted runner"]
+    end
+
+    FW["FW02 — OPNsense<br/>tenant isolation"]
+
+    subgraph SOC["MSSP SOC 10.20.30.0/24"]
+        ELK["SOC-ELK01<br/>Elasticsearch · Kibana · Fleet"]
+        SVC["SOC-SVC01<br/>Splunk · MISP"]
+    end
+
+    subgraph A["Customer A — Lotus Retail 10.21.10.0/24"]
+        DC["LR-DC01<br/>AD lotus.internal"]
+        WS["LR-WS01<br/>Win 11 · Elastic Defend · Sysmon"]
+    end
+
+    subgraph B["Customer B — Mekong Logistics 10.22.10.0/24"]
+        WEB["MK-WEB01<br/>Ubuntu · Docker · Juice Shop · nginx"]
+    end
+
+    subgraph ATK["ATTACK 10.20.40.0/24"]
+        KALI["KALI02"]
+    end
+
+    FW --- SOC & A & B & ATK
+    DC & WS & WEB -. Elastic Agent / UF .-> ELK & SVC
+    SVC -- IOCs --> ELK
+    ELK -- alerts --> OLL
+    RUN -- deploy rules --> ELK & SVC
+```
+
+Full addressing: [docs/ip-plan.md](docs/ip-plan.md) · Customers: [docs/tenants.md](docs/tenants.md)
+
+## Detection-as-Code pipeline
+
+```mermaid
+flowchart LR
+    R["Sigma rule<br/>+ sample logs"] --> PR["Pull request"]
+    PR --> C1["sigma check"] --> C2["metadata lint"] --> C3["unit tests<br/>(SQLite replay)"] --> C4["convert<br/>ES|QL · Lucene · SPL"]
+    C4 --> L["ATT&CK layer"]
+    C4 --> D["deploy to Elastic + Splunk<br/>(self-hosted runner)"]
+    D --> V["Atomic Red Team<br/>validation"]
+```
+
+Workflow: [.github/workflows/detections-ci.yml](.github/workflows/detections-ci.yml) · Rules: [detections/sigma](detections/sigma) · Tests: [tests/samples](tests/samples)
+
+## Tech stack
+
+| Area | Tools |
+|---|---|
+| SIEM | Elastic Security 9.x (Basic), Splunk Enterprise (developer license) |
+| EDR | Elastic Defend, Sysmon |
+| Threat intel | MISP (abuse.ch, CIRCL OSINT feeds) |
+| Detection engineering | Sigma, pySigma, GitHub Actions, ATT&CK Navigator |
+| Adversary emulation | Atomic Red Team, Kali Linux, OWASP Juice Shop |
+| AI | Ollama (local LLM), Python triage service, labelled evaluation set |
+| Network | OPNsense, tenant-isolated segments |
+| Process | NIST SP 800-61, SLA tiers, shift handover, monthly customer reports |
+
+Everything runs locally at zero cloud cost.
+
+## Roadmap
+
+| # | Phase | Deliverable | Status |
+|---|---|---|---|
+| 0 | Foundations & MSSP design | IP plan, tenant profiles, SLA, log-source matrix | ⬜ |
+| 1 | [Network + tenants](docs/phase-01-network-tenants.md) | OPNsense, VM templates, AD for Lotus Retail, web stack for Mekong Logistics | ⬜ |
+| 2 | Elastic Security + EDR | Fleet, Elastic Defend, per-tenant Spaces | ⬜ |
+| 3 | Splunk | Per-tenant indexes, SPL dashboards & alerts | ⬜ |
+| 4 | Threat intelligence | MISP → indicator-match in both SIEMs | ⬜ |
+| 5 | Detection-as-Code | CI/CD pipeline, 25+ tested rules | ⬜ |
+| 6 | Adversary emulation & validation | Attack → detection matrix per tenant | ⬜ |
+| 7 | AI-assisted triage | LLM triage service + accuracy report | ⬜ |
+| 8 | MSSP operations | Playbooks, SLA metrics, monthly reports | ⬜ |
+| 9 | Capstone | Multi-tenant incident, two incident reports | ⬜ |
+| 10 | Portfolio | Write-ups, metrics, polished repo | ⬜ |
+
+## Repository layout
+
+```
+.github/workflows/  Detection CI/CD
+docs/               Build guides per phase (Vietnamese), IP plan, tenants
+detections/sigma/   Source of truth for detections (Sigma)
+detections/esql|spl Platform-native rules that Sigma cannot express
+tests/samples/      Positive / negative sample events per rule
+pipeline/           Lint, unit-test, ATT&CK layer scripts
+ai-triage/          LLM triage assistant + evaluation
+tenants/            Per-customer config, SLA, reports
+playbooks/          NIST 800-61 response playbooks
+configs/            Elastic, Splunk, MISP, OPNsense, Sysmon configs
+reports/            Incident and validation reports
+scripts/            Lab build scripts
+```
+
+## Disclaimer
+
+Customer names are fictional. All attacks run only against systems I own, inside an isolated lab network. Credentials in this repo are lab-only.

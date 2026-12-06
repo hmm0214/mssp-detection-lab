@@ -1,0 +1,30 @@
+[
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "User": "LOTUS\\an.nguyen",
+    "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "OriginalFileName": "PowerShell.EXE",
+    "CommandLine": "powershell.exe -ExecutionPolicy Bypass -File C:\\Scripts\\backup.ps1",
+    "ParentImage": "C:\\Windows\\System32\\svchost.exe"
+  },
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "User": "LOTUS\\an.nguyen",
+    "Image": "C:\\Windows\\System32\\cmd.exe",
+    "OriginalFileName": "Cmd.Exe",
+    "CommandLine": "cmd.exe /c echo -enc test > out.txt",
+    "ParentImage": "C:\\Windows\\explorer.exe",
+    "_note": "-enc string but not PowerShell"
+  },
+  {
+    "EventID": 1,
+    "Computer": "LR-DC01.lotus.internal",
+    "User": "LOTUS\\Administrator",
+    "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "OriginalFileName": "PowerShell.EXE",
+    "CommandLine": "powershell.exe -Command Get-ADUser -Filter * -Properties Department",
+    "ParentImage": "C:\\Windows\\explorer.exe"
+  }
+]
