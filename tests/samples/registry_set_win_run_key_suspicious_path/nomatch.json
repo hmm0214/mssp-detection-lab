@@ -1,0 +1,16 @@
+[
+  {
+    "EventID": 13,
+    "Computer": "LR-WS01.lotus.internal",
+    "TargetObject": "HKU\\S-1-5-21-1\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\SecurityHealth",
+    "Details": "C:\\Windows\\System32\\SecurityHealthSystray.exe",
+    "Image": "C:\\Windows\\explorer.exe"
+  },
+  {
+    "EventID": 13,
+    "Computer": "LR-WS01.lotus.internal",
+    "TargetObject": "HKLM\\SOFTWARE\\Vendor\\Config\\Path",
+    "Details": "C:\\Users\\Public\\tool.exe",
+    "Image": "C:\\Windows\\System32\\reg.exe"
+  }
+]

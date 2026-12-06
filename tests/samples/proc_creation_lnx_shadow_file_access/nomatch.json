@@ -1,0 +1,14 @@
+[
+  {
+    "host": "mk-web01",
+    "Image": "/usr/bin/cat",
+    "CommandLine": "cat /etc/hostname",
+    "ParentImage": "/usr/bin/bash"
+  },
+  {
+    "host": "mk-web01",
+    "Image": "/usr/sbin/unix_chkpwd",
+    "CommandLine": "unix_chkpwd labadmin /etc/shadow",
+    "ParentImage": "/usr/sbin/sshd"
+  }
+]

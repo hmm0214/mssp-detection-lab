@@ -1,0 +1,31 @@
+title: Path Traversal Attempt In Web Request
+id: 0b6a7d4e-2f1c-4a8b-9e3d-5c7f1a2b3c17
+status: experimental
+description: |
+  Request path or query contains directory traversal sequences, raw or URL-encoded.
+references:
+  - https://attack.mitre.org/techniques/T1190/
+author: mssp-soc-lab
+date: 2026-12-07
+tags:
+  - attack.initial-access
+  - attack.t1190
+logsource:
+  category: webserver
+detection:
+  selection_stem:
+    cs-uri-stem|contains:
+      - '../'
+      - '..%2f'
+      - '%2e%2e%2f'
+      - '%252e%252e%252f'
+  selection_query:
+    cs-uri-query|contains:
+      - '../'
+      - '..%2f'
+      - '%2e%2e%2f'
+      - '/etc/passwd'
+  condition: 1 of selection_*
+falsepositives:
+  - None expected
+level: high

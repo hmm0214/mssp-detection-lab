@@ -1,0 +1,18 @@
+[
+  {
+    "EventID": 4728,
+    "Channel": "Security",
+    "Computer": "LR-DC01.lotus.internal",
+    "TargetUserName": "Domain Admins",
+    "MemberName": "CN=temp.contractor,OU=Ecommerce,OU=Users,OU=Corp,DC=lotus,DC=internal",
+    "SubjectUserName": "it.helpdesk"
+  },
+  {
+    "EventID": 4732,
+    "Channel": "Security",
+    "Computer": "LR-DC01.lotus.internal",
+    "TargetUserName": "Administrators",
+    "MemberName": "CN=an.nguyen,OU=IT,OU=Users,OU=Corp,DC=lotus,DC=internal",
+    "SubjectUserName": "Administrator"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "EventID": 4769,
+    "Channel": "Security",
+    "Computer": "LR-DC01.lotus.internal",
+    "TargetUserName": "an.nguyen@LOTUS.INTERNAL",
+    "ServiceName": "svc_sql",
+    "TicketEncryptionType": "0x12",
+    "Status": "0x0",
+    "IpAddress": "::ffff:10.21.10.21"
+  },
+  {
+    "EventID": 4769,
+    "Channel": "Security",
+    "Computer": "LR-DC01.lotus.internal",
+    "TargetUserName": "LR-WS01$@LOTUS.INTERNAL",
+    "ServiceName": "LR-DC01$",
+    "TicketEncryptionType": "0x17",
+    "Status": "0x0",
+    "IpAddress": "::ffff:10.21.10.21"
+  },
+  {
+    "EventID": 4769,
+    "Channel": "Security",
+    "Computer": "LR-DC01.lotus.internal",
+    "TargetUserName": "an.nguyen@LOTUS.INTERNAL",
+    "ServiceName": "krbtgt",
+    "TicketEncryptionType": "0x17",
+    "Status": "0x0",
+    "IpAddress": "::ffff:10.21.10.21"
+  }
+]

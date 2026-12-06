@@ -1,0 +1,5 @@
+# Per-tenant detection overrides, applied by pipeline/build_rules.py.
+# Key = Sigma rule id. Options: enabled (false = do not deploy for this tenant), severity.
+tenant: mekong
+service_tier: standard       # 8x5 monitoring, P1 out of hours, notify only
+overrides: {}

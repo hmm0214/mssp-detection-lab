@@ -1,0 +1,30 @@
+title: Kerberoasting - RC4 Service Ticket Requested For User Account
+id: 0b6a7d4e-2f1c-4a8b-9e3d-5c7f1a2b3c01
+status: experimental
+description: |
+  A Kerberos service ticket (TGS) encrypted with RC4 (0x17) was requested for a service that is not a
+  computer account or krbtgt. In a domain that uses AES this is the classic Kerberoasting pattern
+  (Rubeus, Impacket GetUserSPNs) used to crack service account passwords offline.
+references:
+  - https://attack.mitre.org/techniques/T1558/003/
+author: mssp-soc-lab
+date: 2026-12-07
+tags:
+  - attack.credential-access
+  - attack.t1558.003
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4769
+    TicketEncryptionType: '0x17'
+    Status: '0x0'
+  filter_machine:
+    ServiceName|endswith: '$'
+  filter_krbtgt:
+    ServiceName: 'krbtgt'
+  condition: selection and not 1 of filter_*
+falsepositives:
+  - Legacy applications that only support RC4 - document them per tenant
+level: high

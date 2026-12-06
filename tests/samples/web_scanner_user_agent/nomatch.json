@@ -1,0 +1,20 @@
+[
+  {
+    "host": "mk-web01",
+    "c-ip": "10.20.40.10",
+    "cs-method": "GET",
+    "cs-uri-stem": "/",
+    "cs-uri-query": "",
+    "cs-user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
+    "sc-status": 200
+  },
+  {
+    "host": "mk-web01",
+    "c-ip": "10.20.40.10",
+    "cs-method": "GET",
+    "cs-uri-stem": "/",
+    "cs-uri-query": "",
+    "cs-user-agent": "curl/8.5.0",
+    "sc-status": 200
+  }
+]

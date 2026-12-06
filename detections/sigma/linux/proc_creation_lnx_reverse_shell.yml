@@ -1,0 +1,27 @@
+title: Linux Reverse Shell Command Line
+id: 0b6a7d4e-2f1c-4a8b-9e3d-5c7f1a2b3c13
+status: experimental
+description: |
+  Process command line matches common reverse shell one-liners (bash /dev/tcp, nc -e, socat exec, python pty).
+references:
+  - https://attack.mitre.org/techniques/T1059/004/
+author: mssp-soc-lab
+date: 2026-12-07
+tags:
+  - attack.execution
+  - attack.t1059.004
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    CommandLine|contains:
+      - '/dev/tcp/'
+      - 'nc -e '
+      - 'ncat -e '
+      - 'socat exec:'
+      - 'pty.spawn('
+  condition: selection
+falsepositives:
+  - None expected on a web server
+level: critical

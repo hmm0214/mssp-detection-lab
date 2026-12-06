@@ -1,0 +1,34 @@
+title: Web Application Process Spawns Shell
+id: 0b6a7d4e-2f1c-4a8b-9e3d-5c7f1a2b3c14
+status: experimental
+description: |
+  A shell was started by a web application runtime (node, php-fpm, nginx, java).
+  On the Mekong Logistics portal this means remote code execution or a web shell.
+references:
+  - https://attack.mitre.org/techniques/T1505/003/
+  - https://attack.mitre.org/techniques/T1190/
+author: mssp-soc-lab
+date: 2026-12-07
+tags:
+  - attack.persistence
+  - attack.initial-access
+  - attack.t1505.003
+  - attack.t1190
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    ParentImage|endswith:
+      - '/node'
+      - '/nginx'
+      - '/php-fpm'
+      - '/java'
+    Image|endswith:
+      - '/sh'
+      - '/bash'
+      - '/dash'
+  condition: selection
+falsepositives:
+  - Node apps that legitimately run shell helpers at startup - baseline first
+level: high

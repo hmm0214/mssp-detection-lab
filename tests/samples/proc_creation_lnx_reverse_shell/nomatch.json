@@ -1,0 +1,14 @@
+[
+  {
+    "host": "mk-web01",
+    "Image": "/usr/bin/curl",
+    "CommandLine": "curl -s http://localhost:3000/rest/admin/application-version",
+    "ParentImage": "/usr/bin/bash"
+  },
+  {
+    "host": "mk-web01",
+    "Image": "/usr/bin/nc",
+    "CommandLine": "nc -zv 10.20.30.10 9200",
+    "ParentImage": "/usr/bin/bash"
+  }
+]

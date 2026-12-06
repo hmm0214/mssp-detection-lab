@@ -1,0 +1,35 @@
+title: Shadow Copies Deleted
+id: 0b6a7d4e-2f1c-4a8b-9e3d-5c7f1a2b3c10
+status: experimental
+description: |
+  Volume shadow copies deleted or the backup catalog removed - a common step right before ransomware encryption.
+references:
+  - https://attack.mitre.org/techniques/T1490/
+author: mssp-soc-lab
+date: 2026-12-07
+tags:
+  - attack.impact
+  - attack.t1490
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_vssadmin:
+    Image|endswith: '\vssadmin.exe'
+    CommandLine|contains|all:
+      - 'delete'
+      - 'shadows'
+  selection_wmic:
+    Image|endswith: '\wmic.exe'
+    CommandLine|contains|all:
+      - 'shadowcopy'
+      - 'delete'
+  selection_wbadmin:
+    Image|endswith: '\wbadmin.exe'
+    CommandLine|contains|all:
+      - 'delete'
+      - 'catalog'
+  condition: 1 of selection_*
+falsepositives:
+  - Backup software maintenance (rare) - P1 by default for every tenant
+level: critical

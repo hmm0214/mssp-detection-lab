@@ -1,0 +1,10 @@
+[
+  {
+    "EventID": 4728,
+    "Channel": "Security",
+    "Computer": "LR-DC01.lotus.internal",
+    "TargetUserName": "GG_Finance",
+    "MemberName": "CN=an.nguyen,OU=Finance,OU=Users,OU=Corp,DC=lotus,DC=internal",
+    "SubjectUserName": "Administrator"
+  }
+]

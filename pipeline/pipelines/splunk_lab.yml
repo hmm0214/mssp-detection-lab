@@ -1,0 +1,40 @@
+# pySigma processing pipeline for Splunk: scopes every rule to its tenant index (lotus_* or mekong_*)
+# and maps web/Linux field names. Use it after splunk_windows for Windows rules.
+#   sigma convert -t splunk -p pipeline/pipelines/splunk_lab.yml detections/sigma/web
+#   sigma convert -t splunk -p splunk_windows -p pipeline/pipelines/splunk_lab.yml detections/sigma/windows
+name: mssp-soc-lab Splunk - tenant index scoping + Linux & web fields
+priority: 20
+transformations:
+  - id: splunk_web_index
+    type: add_condition
+    conditions:
+      index: mekong_web
+    rule_conditions:
+      - type: logsource
+        category: webserver
+  - id: splunk_webserver_fields
+    type: field_name_mapping
+    mapping:
+      cs-uri-query: uri_query
+      cs-uri-stem: uri_path
+      cs-method: method
+      cs-user-agent: useragent
+      sc-status: status
+      c-ip: clientip
+    rule_conditions:
+      - type: logsource
+        category: webserver
+  - id: splunk_linux_index
+    type: add_condition
+    conditions:
+      index: mekong_linux
+    rule_conditions:
+      - type: logsource
+        product: linux
+  - id: splunk_windows_index
+    type: add_condition
+    conditions:
+      index: lotus_*
+    rule_conditions:
+      - type: logsource
+        product: windows

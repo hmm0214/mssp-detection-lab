@@ -1,0 +1,9 @@
+# Per-tenant detection overrides, applied by pipeline/build_rules.py.
+# Key = Sigma rule id. Options: enabled (false = do not deploy for this tenant), severity.
+tenant: lotus
+service_tier: premium        # 24/7, MSSP may isolate hosts after customer approval
+overrides:
+  # Lotus Finance runs an approved Excel macro that starts cmd.exe for month-end reports.
+  # Lower the severity until the allowlist is in place (see Phase 5 tuning exercise).
+  0b6a7d4e-2f1c-4a8b-9e3d-5c7f1a2b3c09:
+    severity: medium

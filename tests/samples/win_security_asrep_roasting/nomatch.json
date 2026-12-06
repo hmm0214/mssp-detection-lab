@@ -1,0 +1,23 @@
+[
+  {
+    "EventID": 4768,
+    "Channel": "Security",
+    "Computer": "LR-DC01.lotus.internal",
+    "TargetUserName": "an.nguyen",
+    "PreAuthType": "2",
+    "TicketEncryptionType": "0x12",
+    "Status": "0x0",
+    "IpAddress": "::ffff:10.21.10.21"
+  },
+  {
+    "EventID": 4768,
+    "Channel": "Security",
+    "Computer": "LR-DC01.lotus.internal",
+    "TargetUserName": "svc_backup",
+    "PreAuthType": "0",
+    "TicketEncryptionType": "0x17",
+    "Status": "0x6",
+    "IpAddress": "::ffff:10.20.40.10",
+    "_note": "failed request"
+  }
+]

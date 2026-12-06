@@ -1,0 +1,19 @@
+[
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "Image": "C:\\Windows\\System32\\certutil.exe",
+    "CommandLine": "certutil.exe -hashfile C:\\Users\\Public\\p.exe SHA256",
+    "ParentImage": "C:\\Windows\\explorer.exe",
+    "OriginalFileName": "CertUtil.exe"
+  },
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "Image": "C:\\Windows\\System32\\certutil.exe",
+    "CommandLine": "certutil -urlcache *",
+    "ParentImage": "C:\\Windows\\explorer.exe",
+    "OriginalFileName": "CertUtil.exe",
+    "_note": "cache listing, no URL"
+  }
+]

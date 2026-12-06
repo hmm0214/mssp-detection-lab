@@ -1,0 +1,36 @@
+title: Account Created Or Added To Admin Group Via Net Command
+id: 0b6a7d4e-2f1c-4a8b-9e3d-5c7f1a2b3c07
+status: experimental
+description: |
+  net.exe / net1.exe used to create a user or add a member to an administrators group from the command line.
+references:
+  - https://attack.mitre.org/techniques/T1136/
+  - https://attack.mitre.org/techniques/T1098/
+author: mssp-soc-lab
+date: 2026-12-07
+tags:
+  - attack.persistence
+  - attack.t1136.001
+  - attack.t1136.002
+  - attack.t1098
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    Image|endswith:
+      - '\net.exe'
+      - '\net1.exe'
+  selection_add_user:
+    CommandLine|contains|all:
+      - ' user '
+      - ' /add'
+  selection_add_group:
+    CommandLine|contains|all:
+      - ' group'
+      - ' /add'
+      - 'admin'
+  condition: selection_img and 1 of selection_add_*
+falsepositives:
+  - Helpdesk scripts creating local accounts
+level: medium

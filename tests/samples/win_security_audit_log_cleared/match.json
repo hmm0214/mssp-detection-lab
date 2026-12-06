@@ -1,0 +1,8 @@
+[
+  {
+    "EventID": 1102,
+    "Channel": "Security",
+    "Computer": "LR-DC01.lotus.internal",
+    "SubjectUserName": "it.helpdesk"
+  }
+]

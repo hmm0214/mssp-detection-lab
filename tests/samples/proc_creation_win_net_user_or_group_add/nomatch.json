@@ -1,0 +1,17 @@
+[
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "Image": "C:\\Windows\\System32\\net.exe",
+    "CommandLine": "net user an.nguyen /domain",
+    "ParentImage": "C:\\Windows\\explorer.exe"
+  },
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "Image": "C:\\Windows\\System32\\net.exe",
+    "CommandLine": "net group \"GG_Finance\" an.nguyen /add /domain",
+    "ParentImage": "C:\\Windows\\explorer.exe",
+    "_note": "non-admin group"
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "host": "mk-web01",
+    "Image": "/bin/sh",
+    "CommandLine": "/bin/sh -c /usr/sbin/logrotate",
+    "ParentImage": "/usr/sbin/cron"
+  },
+  {
+    "host": "mk-web01",
+    "Image": "/usr/local/bin/node",
+    "CommandLine": "node build/app",
+    "ParentImage": "/usr/bin/dumb-init"
+  }
+]

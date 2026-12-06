@@ -1,0 +1,9 @@
+[
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "Image": "C:\\Users\\Public\\x.exe",
+    "CommandLine": "\"x.exe\" \"privilege::debug\" \"sekurlsa::logonpasswords\" exit",
+    "ParentImage": "C:\\Windows\\System32\\cmd.exe"
+  }
+]

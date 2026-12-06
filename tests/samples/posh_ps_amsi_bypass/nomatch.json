@@ -1,0 +1,7 @@
+[
+  {
+    "EventID": 4104,
+    "Computer": "LR-WS01.lotus.internal",
+    "ScriptBlockText": "Get-ChildItem C:\\Reports | Measure-Object"
+  }
+]

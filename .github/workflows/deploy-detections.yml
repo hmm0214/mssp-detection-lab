@@ -1,0 +1,56 @@
+name: deploy-detections
+
+# Runs after detections-ci passes on main, on the self-hosted runner installed on the
+# lab host (Windows, label "lab"), because the SIEMs are only reachable inside the lab.
+# Enable in Phase 5: register the runner, add the repository secrets below, then set the
+# repository variable LAB_RUNNER_ENABLED=true (until then the job is skipped instead of
+# waiting forever for a runner).
+#   KIBANA_URL, KIBANA_API_KEY, SPLUNK_URL, SPLUNK_TOKEN   (optional: KIBANA_CA, SPLUNK_CA paths on the host)
+
+on:
+  workflow_run:
+    workflows: [detections-ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-detections
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ vars.LAB_RUNNER_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') }}
+    runs-on: [self-hosted, lab]
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: powershell
+    env:
+      KIBANA_URL: ${{ secrets.KIBANA_URL }}
+      KIBANA_API_KEY: ${{ secrets.KIBANA_API_KEY }}
+      KIBANA_CA: ${{ secrets.KIBANA_CA }}
+      SPLUNK_URL: ${{ secrets.SPLUNK_URL }}
+      SPLUNK_TOKEN: ${{ secrets.SPLUNK_TOKEN }}
+      SPLUNK_CA: ${{ secrets.SPLUNK_CA }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Python environment
+        run: |
+          py -3.11 -m venv .venv
+          .\.venv\Scripts\pip install -q -r pipeline\requirements.txt
+
+      - name: Build packages
+        run: .\.venv\Scripts\python pipeline\build_rules.py
+
+      - name: Deploy to Elastic (Kibana Detection Engine)
+        run: .\.venv\Scripts\python pipeline\deploy_elastic.py --prune
+
+      - name: Deploy to Splunk (saved searches)
+        run: .\.venv\Scripts\python pipeline\deploy_splunk.py

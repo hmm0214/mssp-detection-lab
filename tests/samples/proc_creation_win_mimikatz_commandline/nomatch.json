@@ -1,0 +1,9 @@
+[
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "Image": "C:\\Windows\\System32\\klist.exe",
+    "CommandLine": "klist purge",
+    "ParentImage": "C:\\Windows\\System32\\cmd.exe"
+  }
+]

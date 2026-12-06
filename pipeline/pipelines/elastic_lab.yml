@@ -1,0 +1,29 @@
+# pySigma processing pipeline: Sigma field names -> ECS for the lab's Linux and web log sources.
+# Windows rules use the built-in `ecs_windows` pipeline instead.
+#   sigma convert -t esql -p pipeline/pipelines/elastic_lab.yml detections/sigma/web
+name: mssp-soc-lab Elastic (ECS) - Linux & web
+priority: 20
+transformations:
+  - id: ecs_webserver_fields
+    type: field_name_mapping
+    mapping:
+      cs-uri-query: url.query
+      cs-uri-stem: url.path
+      cs-method: http.request.method
+      cs-user-agent: user_agent.original
+      sc-status: http.response.status_code
+      c-ip: source.ip
+    rule_conditions:
+      - type: logsource
+        category: webserver
+  - id: ecs_linux_process_fields
+    type: field_name_mapping
+    mapping:
+      Image: process.executable
+      CommandLine: process.command_line
+      ParentImage: process.parent.executable
+      User: user.name
+    rule_conditions:
+      - type: logsource
+        product: linux
+        category: process_creation

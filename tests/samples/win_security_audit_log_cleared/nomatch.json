@@ -1,0 +1,9 @@
+[
+  {
+    "EventID": 4624,
+    "Channel": "Security",
+    "Computer": "LR-DC01.lotus.internal",
+    "LogonType": "3",
+    "TargetUserName": "an.nguyen"
+  }
+]

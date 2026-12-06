@@ -1,0 +1,18 @@
+# Runs BEFORE ecs_windows (lower priority number). The Elastic "System" integration keeps
+# Security-channel event fields under winlog.event_data.*, but ecs_windows maps some of them
+# to ECS fields meant for other events (e.g. ServiceName -> service.name for service installs).
+# Pin these to winlog.event_data for Security-log rules (Kerberos 4768/4769, group changes 4728/4732/4756).
+name: mssp-soc-lab Elastic - Security channel field fixes
+priority: 10
+transformations:
+  - id: security_event_data_fields
+    type: field_name_mapping
+    mapping:
+      ServiceName: winlog.event_data.ServiceName
+      TargetUserName: winlog.event_data.TargetUserName
+      MemberName: winlog.event_data.MemberName
+      SubjectUserName: winlog.event_data.SubjectUserName
+    rule_conditions:
+      - type: logsource
+        product: windows
+        service: security

@@ -1,0 +1,34 @@
+title: SQL Injection Patterns In Web Request
+id: 0b6a7d4e-2f1c-4a8b-9e3d-5c7f1a2b3c16
+status: experimental
+description: |
+  URL query contains typical SQL injection payloads (UNION SELECT, boolean tautologies, time-based functions).
+references:
+  - https://attack.mitre.org/techniques/T1190/
+  - https://owasp.org/Top10/A03_2021-Injection/
+author: mssp-soc-lab
+date: 2026-12-07
+tags:
+  - attack.initial-access
+  - attack.t1190
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-query|contains:
+      - 'union%20select'
+      - 'union+select'
+      - 'union select'
+      - '%27%20or%201=1'
+      - "' or 1=1"
+      - "'))--"
+      - '%27))--'
+      - 'sleep('
+      - 'pg_sleep'
+      - 'waitfor%20delay'
+      - 'information_schema'
+  condition: selection
+falsepositives:
+  - Search boxes where users type SQL keywords (rare)
+  - Vulnerability scans run by the tenant itself
+level: high

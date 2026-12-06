@@ -1,0 +1,28 @@
+title: PowerShell AMSI Bypass Attempt In Script Block
+id: 0b6a7d4e-2f1c-4a8b-9e3d-5c7f1a2b3c12
+status: experimental
+description: |
+  Script block logging (4104) shows a known technique to disable the Antimalware Scan Interface.
+references:
+  - https://attack.mitre.org/techniques/T1685/
+author: mssp-soc-lab
+date: 2026-12-07
+tags:
+  - attack.defense-impairment
+  - attack.t1685
+logsource:
+  category: ps_script
+  product: windows
+detection:
+  selection_reflection:
+    ScriptBlockText|contains|all:
+      - 'AmsiUtils'
+      - 'amsiInitFailed'
+  selection_patch:
+    ScriptBlockText|contains|all:
+      - 'AmsiScanBuffer'
+      - 'VirtualProtect'
+  condition: 1 of selection_*
+falsepositives:
+  - Security research scripts
+level: high

@@ -1,0 +1,29 @@
+[
+  {
+    "host": "mk-web01",
+    "c-ip": "10.20.40.10",
+    "cs-method": "GET",
+    "cs-uri-stem": "/",
+    "cs-uri-query": "",
+    "cs-user-agent": "sqlmap/1.8.4#stable (https://sqlmap.org)",
+    "sc-status": 200
+  },
+  {
+    "host": "mk-web01",
+    "c-ip": "10.20.40.10",
+    "cs-method": "GET",
+    "cs-uri-stem": "/admin",
+    "cs-uri-query": "",
+    "cs-user-agent": "Fuzz Faster U Fool v2.1.0-dev",
+    "sc-status": 404
+  },
+  {
+    "host": "mk-web01",
+    "c-ip": "10.20.40.10",
+    "cs-method": "GET",
+    "cs-uri-stem": "/",
+    "cs-uri-query": "",
+    "cs-user-agent": "Mozilla/5.00 (Nikto/2.5.0) (Evasions:None) (Test:000001)",
+    "sc-status": 200
+  }
+]

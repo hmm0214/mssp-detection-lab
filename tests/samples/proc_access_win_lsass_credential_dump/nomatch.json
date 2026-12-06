@@ -1,0 +1,17 @@
+[
+  {
+    "EventID": 10,
+    "Computer": "LR-WS01.lotus.internal",
+    "SourceImage": "C:\\Windows\\System32\\svchost.exe",
+    "TargetImage": "C:\\Windows\\System32\\lsass.exe",
+    "GrantedAccess": "0x1fffff"
+  },
+  {
+    "EventID": 10,
+    "Computer": "LR-WS01.lotus.internal",
+    "SourceImage": "C:\\Users\\Public\\m.exe",
+    "TargetImage": "C:\\Windows\\System32\\lsass.exe",
+    "GrantedAccess": "0x1000",
+    "_note": "query-limited access only"
+  }
+]

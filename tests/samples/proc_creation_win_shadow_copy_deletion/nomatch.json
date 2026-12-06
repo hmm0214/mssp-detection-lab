@@ -1,0 +1,9 @@
+[
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "Image": "C:\\Windows\\System32\\vssadmin.exe",
+    "CommandLine": "vssadmin list shadows",
+    "ParentImage": "C:\\Windows\\System32\\cmd.exe"
+  }
+]

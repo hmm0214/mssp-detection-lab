@@ -1,0 +1,16 @@
+[
+  {
+    "EventID": 10,
+    "Computer": "LR-WS01.lotus.internal",
+    "SourceImage": "C:\\Users\\Public\\m.exe",
+    "TargetImage": "C:\\Windows\\System32\\lsass.exe",
+    "GrantedAccess": "0x1010"
+  },
+  {
+    "EventID": 10,
+    "Computer": "LR-WS01.lotus.internal",
+    "SourceImage": "C:\\Tools\\procdump64.exe",
+    "TargetImage": "C:\\Windows\\System32\\lsass.exe",
+    "GrantedAccess": "0x1fffff"
+  }
+]

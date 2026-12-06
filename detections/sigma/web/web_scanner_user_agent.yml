@@ -1,0 +1,29 @@
+title: Known Attack Tool User-Agent
+id: 0b6a7d4e-2f1c-4a8b-9e3d-5c7f1a2b3c18
+status: experimental
+description: |
+  HTTP request from a vulnerability scanner or attack tool identified by its default User-Agent.
+references:
+  - https://attack.mitre.org/techniques/T1595/002/
+author: mssp-soc-lab
+date: 2026-12-07
+tags:
+  - attack.reconnaissance
+  - attack.t1595.002
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-user-agent|contains:
+      - 'sqlmap'
+      - 'Nikto'
+      - 'Fuzz Faster U Fool'
+      - 'Nuclei'
+      - 'Hydra'
+      - 'WPScan'
+      - 'gobuster'
+      - 'masscan'
+  condition: selection
+falsepositives:
+  - Penetration tests ordered by the tenant - check the engagement calendar
+level: medium

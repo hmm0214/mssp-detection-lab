@@ -1,0 +1,14 @@
+[
+  {
+    "host": "mk-web01",
+    "Image": "/usr/bin/cat",
+    "CommandLine": "cat /etc/shadow",
+    "ParentImage": "/usr/bin/bash"
+  },
+  {
+    "host": "mk-web01",
+    "Image": "/usr/bin/base64",
+    "CommandLine": "base64 /etc/shadow",
+    "ParentImage": "/usr/bin/bash"
+  }
+]

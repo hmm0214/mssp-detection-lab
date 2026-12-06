@@ -1,0 +1,8 @@
+[
+  {
+    "host": "mk-web01",
+    "Image": "/bin/sh",
+    "CommandLine": "/bin/sh -c id",
+    "ParentImage": "/usr/local/bin/node"
+  }
+]

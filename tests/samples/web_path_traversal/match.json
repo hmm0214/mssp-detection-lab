@@ -1,0 +1,20 @@
+[
+  {
+    "host": "mk-web01",
+    "c-ip": "10.20.40.10",
+    "cs-method": "GET",
+    "cs-uri-stem": "/ftp/..%2f..%2fetc/passwd",
+    "cs-uri-query": "",
+    "cs-user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+    "sc-status": 200
+  },
+  {
+    "host": "mk-web01",
+    "c-ip": "10.20.40.10",
+    "cs-method": "GET",
+    "cs-uri-stem": "/assets/public/images/",
+    "cs-uri-query": "file=../../../../etc/passwd",
+    "cs-user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+    "sc-status": 200
+  }
+]

@@ -1,0 +1,38 @@
+title: Office Application Spawns Script Interpreter
+id: 0b6a7d4e-2f1c-4a8b-9e3d-5c7f1a2b3c09
+status: experimental
+description: |
+  Word, Excel, PowerPoint or Outlook started a shell or script host - typical of a malicious macro or phishing attachment.
+references:
+  - https://attack.mitre.org/techniques/T1566/001/
+  - https://attack.mitre.org/techniques/T1204/002/
+author: mssp-soc-lab
+date: 2026-12-07
+tags:
+  - attack.initial-access
+  - attack.execution
+  - attack.t1566.001
+  - attack.t1204.002
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith:
+      - '\WINWORD.EXE'
+      - '\EXCEL.EXE'
+      - '\POWERPNT.EXE'
+      - '\OUTLOOK.EXE'
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\wscript.exe'
+      - '\cscript.exe'
+      - '\mshta.exe'
+      - '\rundll32.exe'
+      - '\regsvr32.exe'
+  condition: selection
+falsepositives:
+  - Legitimate Office add-ins or macros used by the Finance team - allowlist per tenant
+level: high

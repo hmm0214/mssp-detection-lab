@@ -1,0 +1,22 @@
+title: Security Event Log Cleared
+id: 0b6a7d4e-2f1c-4a8b-9e3d-5c7f1a2b3c04
+status: experimental
+description: |
+  The Windows Security log was cleared (event 1102). Attackers clear logs to hide their activity.
+references:
+  - https://attack.mitre.org/techniques/T1685/005/
+author: mssp-soc-lab
+date: 2026-12-07
+tags:
+  - attack.defense-impairment
+  - attack.t1685.005
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 1102
+  condition: selection
+falsepositives:
+  - Rare; an admin clearing logs during troubleshooting still needs a ticket
+level: high
