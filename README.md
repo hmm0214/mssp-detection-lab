@@ -2,7 +2,17 @@
 
 A self-built **Managed Security Service Provider (MSSP)** lab: one SOC team monitors two fictional customers with an EDR, two SIEMs and threat intelligence. Detections are managed as code with CI tests, and a local LLM drafts alert triage that a human analyst has to verify.
 
-> Status: 🚧 In progress — see [Roadmap](#roadmap) · Companion to my first lab, [wazuh-soc-lab](https://github.com/hmm0214/wazuh-soc-lab) (Wazuh, AD, OPNsense/Suricata, SOAR, AWS CloudTrail).
+> Status: 🚧 In progress — detection pipeline, AI triage service and playbooks are built and tested in CI; lab infrastructure is being deployed. See [Roadmap](#roadmap).
+
+## At a glance
+
+| | |
+|---|---|
+| Detections | **19 Sigma rules** (Windows/AD, Linux, web) + platform-native ES\|QL/SPL rules, **21 ATT&CK techniques** |
+| Tests | Every rule has positive **and** negative sample events; CI fails if a rule has no samples or matches a negative |
+| Targets | Each rule is built into a tenant-scoped **Kibana ES\|QL rule** and a **Splunk scheduled alert** |
+| AI triage | Local LLM with JSON-schema output, grounding check against the alert, human-labelled evaluation |
+| Process | 5 NIST SP 800-61 playbooks with per-tenant containment rules, SLA P1–P4, handover and report templates | · Companion to my first lab, [wazuh-soc-lab](https://github.com/hmm0214/wazuh-soc-lab) (Wazuh, AD, OPNsense/Suricata, SOAR, AWS CloudTrail).
 
 ## Why this lab
 
@@ -67,7 +77,12 @@ flowchart LR
     D --> V["Atomic Red Team<br/>validation"]
 ```
 
-Workflow: [.github/workflows/detections-ci.yml](.github/workflows/detections-ci.yml) · Rules: [detections/sigma](detections/sigma) · Tests: [tests/samples](tests/samples)
+Workflows: [detections-ci.yml](.github/workflows/detections-ci.yml) · [deploy-detections.yml](.github/workflows/deploy-detections.yml) · Rules: [detections/sigma](detections/sigma) · Tests: [tests/samples](tests/samples) · Build: [pipeline/](pipeline)
+
+Engineering notes from building it:
+- **Case sensitivity.** Sigma matching is case-insensitive; ES|QL is not. A rule written for `-enco` silently missed `-EncodedCommand` in Elastic while the offline test passed. The build step now rewrites every string comparison with `to_lower()`, covered by self-tests.
+- **Field mappings vs. real data.** The stock `ecs_windows` pipeline maps `ServiceName` to `service.name`, but Kerberos event 4769 keeps it in `winlog.event_data.ServiceName`. Lab-specific pySigma pipelines fix this and add tenant index scoping for Splunk.
+- **ATT&CK v20.** Defense Evasion was split into *Stealth* and *Defense Impairment* (e.g. T1070.001 → T1685.005); `sigma check` in CI caught the outdated tags.
 
 ## Tech stack
 
@@ -90,13 +105,13 @@ Everything runs locally at zero cloud cost.
 |---|---|---|---|
 | 0 | Foundations & MSSP design | IP plan, tenant profiles, SLA, log-source matrix | ⬜ |
 | 1 | [Network + tenants](docs/phase-01-network-tenants.md) | OPNsense, VM templates, AD for Lotus Retail, web stack for Mekong Logistics | ⬜ |
-| 2 | Elastic Security + EDR | Fleet, Elastic Defend, per-tenant Spaces | ⬜ |
-| 3 | Splunk | Per-tenant indexes, SPL dashboards & alerts | ⬜ |
+| 2 | Elastic Security + EDR | Fleet, Elastic Defend, per-tenant Spaces | ⬜ config ready |
+| 3 | Splunk | Per-tenant indexes, SPL dashboards & alerts | ⬜ config ready |
 | 4 | Threat intelligence | MISP → indicator-match in both SIEMs | ⬜ |
-| 5 | Detection-as-Code | CI/CD pipeline, 25+ tested rules | ⬜ |
+| 5 | Detection-as-Code | CI/CD pipeline, 25+ tested rules | 🟡 pipeline + 19 rules done, deploy pending lab |
 | 6 | Adversary emulation & validation | Attack → detection matrix per tenant | ⬜ |
-| 7 | AI-assisted triage | LLM triage service + accuracy report | ⬜ |
-| 8 | MSSP operations | Playbooks, SLA metrics, monthly reports | ⬜ |
+| 7 | AI-assisted triage | LLM triage service + accuracy report | 🟡 [service](ai-triage) built & unit-tested, evaluation pending |
+| 8 | MSSP operations | Playbooks, SLA metrics, monthly reports | 🟡 [playbooks](playbooks) written |
 | 9 | Capstone | Multi-tenant incident, two incident reports | ⬜ |
 | 10 | Portfolio | Write-ups, metrics, polished repo | ⬜ |
 

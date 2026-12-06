@@ -6,9 +6,9 @@ name: detections-ci
 
 on:
   push:
-    paths: ["detections/**", "tests/**", "pipeline/**", "tenants/**", ".github/workflows/detections-ci.yml"]
+    paths: ["detections/**", "tests/**", "pipeline/**", "tenants/**", "ai-triage/**", ".github/workflows/detections-ci.yml"]
   pull_request:
-    paths: ["detections/**", "tests/**", "pipeline/**", "tenants/**"]
+    paths: ["detections/**", "tests/**", "pipeline/**", "tenants/**", "ai-triage/**"]
   workflow_dispatch:
 
 permissions:
@@ -68,3 +68,15 @@ jobs:
           path: |
             build/
             attack-navigator/coverage.json
+
+  ai-triage-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Offline unit tests (fake LLM, no network)
+        working-directory: ai-triage
+        run: python -m unittest discover -s tests -v

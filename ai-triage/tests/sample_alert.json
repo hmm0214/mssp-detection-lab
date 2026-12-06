@@ -1,0 +1,18 @@
+{
+  "@timestamp": "2026-12-07T09:14:22.511Z",
+  "kibana.alert.rule.name": "[lotus] PowerShell Launched With Encoded Command",
+  "kibana.alert.severity": "high",
+  "kibana.alert.risk_score": 73,
+  "kibana.alert.workflow_status": "open",
+  "kibana.alert.rule.tags": ["mssp-soc-lab", "tenant:lotus", "attack.t1059.001"],
+  "data_stream": {"namespace": "lotus", "dataset": "endpoint.events.process"},
+  "host": {"name": "LR-WS01", "os": {"type": "windows"}},
+  "user": {"name": "an.nguyen", "domain": "LOTUS"},
+  "process": {
+    "executable": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "command_line": "powershell.exe -NoP -W Hidden -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAKQA=",
+    "parent": {"executable": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE"},
+    "pe": {"original_file_name": "PowerShell.EXE"}
+  },
+  "agent": {"id": "not-sent-to-the-llm"}
+}
