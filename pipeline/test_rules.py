@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sqlite3
 import sys
 from pathlib import Path
@@ -32,6 +33,9 @@ def run_query(query: str, events: list[dict]) -> int:
         return 0
     columns = sorted({k for e in events for k in e})
     db = sqlite3.connect(":memory:")
+    # SQLite has no built-in REGEXP; Sigma `|re` rules convert to `field REGEXP 'pattern'`.
+    # search() = match anywhere, like Splunk `regex`; Lucene's full-string match is covered by the .* in the rule.
+    db.create_function("REGEXP", 2, lambda pattern, value: value is not None and re.search(pattern, value) is not None)
     db.execute(f"CREATE TABLE logs ({', '.join(f'[{c}] TEXT' for c in columns)})")
     db.executemany(
         f"INSERT INTO logs VALUES ({', '.join('?' for _ in columns)})",

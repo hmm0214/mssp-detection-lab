@@ -26,5 +26,14 @@
     "OriginalFileName": "PowerShell.EXE",
     "CommandLine": "powershell.exe -Command Get-ADUser -Filter * -Properties Department",
     "ParentImage": "C:\\Windows\\explorer.exe"
+  },
+  {
+    "EventID": 1,
+    "Computer": "LR-DC01.lotus.internal",
+    "User": "LOTUS\\Administrator",
+    "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "OriginalFileName": "PowerShell.EXE",
+    "CommandLine": "powershell.exe -Command \"Write-Host -enc test\"",
+    "ParentImage": "C:\\Windows\\explorer.exe"
   }
 ]

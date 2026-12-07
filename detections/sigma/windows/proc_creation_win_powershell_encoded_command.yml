@@ -25,13 +25,12 @@ detection:
     - OriginalFileName:
         - 'PowerShell.EXE'
         - 'pwsh.dll'
+  # The flag must be followed by a base64 payload (>= 12 chars), not just appear
+  # somewhere in the command line: "Write-Host -enc test" is not an encoded command.
+  # Encoded "whoami" is only 16 chars, so the threshold stays low.
+  # Plain character classes only (no \s), so the same regex works in Lucene/ES|QL, PCRE/Splunk and Python.
   selection_flag:
-    CommandLine|contains|windash:
-      - ' -e '
-      - ' -en '
-      - ' -enc '
-      - ' -enco'
-      - ' -ec '
+    CommandLine|re|i: '.*[ ][-/–—―]e(c|n|nc|nco[a-z]*)?[ ]+[a-z0-9+/]{12,}.*'
   condition: all of selection_*
 falsepositives:
   - Some software deployment / RMM agents (SCCM, Intune scripts) — tune per tenant with an allowlist of ParentImage
