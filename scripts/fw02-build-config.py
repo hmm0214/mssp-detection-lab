@@ -8,6 +8,7 @@ Applies docs/ip-plan.md:
   - LAN=SOC 10.20.30.254, OPT1=LOTUS 10.21.10.254, OPT2=MEKONG 10.22.10.254, OPT3=ATTACK 10.20.40.254
   - aliases RFC1918, SOC_COLLECTORS, LOG_PORTS, WEB_PORTS
   - zone rules from the firewall matrix (tenant isolation: LOTUS and MEKONG never reach each other)
+  - log every block, but not the default pass rules (noise)
 Rules are cloned from the stock "Default allow LAN" rule so every field the model expects is present.
 Adapted from lab 1 (wazuh-soc-lab) scripts/opnsense-build-config.py.
 """
@@ -61,6 +62,13 @@ def main(src: str, dst: str) -> None:
     set_text(system, "hostname", "fw02")
     set_text(system, "domain", "mssp.internal")
     set_text(system, "timezone", "Asia/Ho_Chi_Minh")
+
+    # Default pass rules (the firewall's own DNS/NTP/updates) flood the log and push the blocks we care
+    # about out of the live view; keep logging every block, drop logging of the default passes.
+    syslog = root.find("syslog")
+    if syslog is None:
+        syslog = ET.SubElement(root, "syslog")
+    set_text(syslog, "nologdefaultpass", "1")
 
     ifaces = root.find("interfaces")
     wan = ifaces.find("wan")

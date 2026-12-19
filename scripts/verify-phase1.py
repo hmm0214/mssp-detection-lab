@@ -53,10 +53,18 @@ def ws_tcp(ip: str, port: int) -> bool:
               f"[void]$t.Wait(3000); $c.Connected") == "True"
 
 
-def fw_log_has(src: str, dst: str, port: int, action: str, since: float) -> bool:
-    s = fw02.session()
-    rows = fw02.api(s, "diagnostics/firewall/log?limit=2000")
-    for r in rows if isinstance(rows, list) else []:
+def fw_log_has(src: str, dst: str, port: int, action: str) -> bool:
+    # FW02 truncates responses above ~100 entries; blocks are logged right away, so the newest 100 suffice.
+    # A failed read must not look like "no block logged": raise instead.
+    for attempt in range(3):
+        try:
+            rows = fw02.api(fw02.session(), "diagnostics/firewall/log?limit=100")
+            break
+        except requests.exceptions.RequestException:
+            if attempt == 2:
+                raise
+            time.sleep(2)
+    for r in rows:
         if (r.get("src") == src and r.get("dst") == dst and str(r.get("dstport")) == str(port)
                 and r.get("action") == action):
             return True
@@ -65,7 +73,6 @@ def fw_log_has(src: str, dst: str, port: int, action: str, since: float) -> bool
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    t0 = time.time()
 
     r = requests.get("https://10.20.30.254/", verify=False, timeout=10)
     check("Laptop -> FW02 GUI https://10.20.30.254", r.status_code == 200 and "OPNsense" in r.text)
@@ -87,11 +94,11 @@ def main() -> int:
     ws_tcp("10.20.30.10", 9200)
     time.sleep(3)
     check("LOTUS -> SOC collector :9200 not blocked by FW02",
-          not fw_log_has("10.21.10.21", "10.20.30.10", 9200, "block", t0))
+          not fw_log_has("10.21.10.21", "10.20.30.10", 9200, "block"))
 
     ok = not ws_tcp("10.22.10.10", 80)
     time.sleep(3)
-    logged = fw_log_has("10.21.10.21", "10.22.10.10", 80, "block", t0)
+    logged = fw_log_has("10.21.10.21", "10.22.10.10", 80, "block")
     check("Tenant isolation LOTUS -> MEKONG :80 blocked and logged", ok and logged,
           f"connect failed={ok}, FW02 block log={logged}")
 

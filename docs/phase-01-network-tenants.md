@@ -1,8 +1,57 @@
 # Phase 1 — Mạng + hạ tầng 2 khách hàng
 
-**Mục tiêu:** dựng firewall tách 4 zone, 3 VM template, AD `lotus.internal` cho khách hàng A, web portal cho khách hàng B, và 2 máy chủ SOC sẵn sàng cho Phase 2.
+**Mục tiêu:** dựng firewall tách 4 zone, AD `lotus.internal` cho khách hàng A, web portal cho khách hàng B, và 2 máy chủ SOC sẵn sàng cho Phase 2.
 **Tham chiếu:** [ip-plan.md](ip-plan.md) · [tenants.md](tenants.md)
-**Trước khi bắt đầu:** tắt toàn bộ VM của lab 1 (wazuh-soc-lab).
+**Trước khi bắt đầu:** tắt các VM khác trên host để đủ RAM (xem [ip-plan.md](ip-plan.md)).
+
+## Kết quả triển khai (2026-12-19) ✅
+
+Toàn bộ Phase 1 dựng bằng dòng lệnh, không thao tác GUI VMware: `.vmx` + đĩa thin do [scripts/lab2vm.py](../scripts/lab2vm.py) tạo, VM chạy `nogui`, màn hình điều khiển qua VNC (chỉ nghe 127.0.0.1).
+
+| Máy | Zone / IP | Cách dựng | Snapshot |
+|---|---|---|---|
+| FW02 (OPNsense 26.7) | WAN NAT · SOC/LOTUS/MEKONG/ATTACK `.254` | Cài qua VNC; cấu hình sinh bằng [fw02-build-config.py](../scripts/fw02-build-config.py), nạp bằng [fw02.py](../scripts/fw02.py) | `FW02 - phase1 verified` |
+| SOC-ELK01 | SOC 10.20.30.10 | Ubuntu autoinstall ([user-data.tpl](../configs/ubuntu/user-data.tpl) + [build-ubuntu-seed.py](../scripts/build-ubuntu-seed.py)) | `SOC-ELK01 - phase1 base` |
+| SOC-SVC01 | SOC 10.20.30.20 | Ubuntu autoinstall | `SOC-SVC01 - phase1 base` |
+| MK-WEB01 | MEKONG 10.22.10.10 | Ubuntu autoinstall + docker compose (Juice Shop sau nginx) | `MK-WEB01 - portal up` |
+| LR-DC01 | LOTUS 10.21.10.10 | Windows Server 2022 không cần thao tác ([configs/lr-dc01](../configs/lr-dc01)), promote `lotus.internal`, 54 user + 5 điểm yếu | `LR-DC01 - promoted + populated` |
+| LR-WS01 | LOTUS 10.21.10.21 | Windows 11 không TPM ([configs/lr-ws01](../configs/lr-ws01)), tự join domain vào `OU=Workstations,OU=Corp` | `LR-WS01 - domain joined` |
+
+Cấu hình firewall đã làm sạch: [configs/opnsense/fw02-phase1.xml](../configs/opnsense/fw02-phase1.xml). Máy quản trị (10.20.30.1) có route `10.20.0.0/14 → 10.20.30.254` để quản lý các zone khách hàng qua FW02 ([labps.py](../scripts/labps.py) WinRM, [labssh.py](../scripts/labssh.py) SSH; WinRM trên máy Lotus chỉ mở cho 10.20.30.0/24).
+
+### Kiểm chứng
+[scripts/verify-phase1.py](../scripts/verify-phase1.py) chạy bảng kiểm chứng cuối trang: **10/10 PASS**. Luồng bị chặn được xác nhận bằng log FW02, không chỉ bằng kết nối thất bại.
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Máy quản trị → GUI FW02 | PASS |
+| LR-WS01 → Internet 443 | PASS |
+| LR-WS01 tìm thấy DC (`nltest`) | PASS (`LR-DC01.lotus.internal`) |
+| LR-DC01 có ≥ 50 user | PASS (57) |
+| LOTUS → collector SOC :9200 không bị chặn | PASS |
+| **Tenant isolation LOTUS → MEKONG :80** | PASS: bị chặn, có dòng block trong log FW02 |
+| LOTUS → SSH SOC | PASS (bị chặn) |
+| Portal Mekong trên MK-WEB01 | PASS (200) |
+| **Tenant isolation MEKONG → LOTUS DC :389** | PASS (bị chặn) |
+| SOC → portal Mekong | PASS (200) |
+
+Log nginx của MK-WEB01 ghi đúng IP nguồn thật của client (`10.20.30.1`); chỉ request từ chính máy (localhost qua docker-proxy) mới hiện IP gateway Docker.
+
+### Khác với thiết kế ban đầu
+- **Không dùng template + linked clone.** Mỗi VM cài thẳng từ ISO bằng cấu hình không cần thao tác: với 3 máy Ubuntu và 2 máy Windows khác loại, template tiết kiệm ít đĩa mà thêm rủi ro clone (machine-id, SID). Template Win11 sẽ cân nhắc khi thêm LR-WS02.
+- FW02 cài với 3 GB RAM (trình cài OPNsense yêu cầu), chạy ở 1,5 GB.
+- Chưa bật DHCP trên FW02: mọi máy dùng IP tĩnh.
+- `vm.max_map_count` không cần đặt: Ubuntu 24.04 mặc định 1048576 (Elasticsearch cần ≥ 262144).
+
+### Lỗi gặp & cách xử lý
+| Lỗi | Nguyên nhân | Cách xử lý |
+|---|---|---|
+| VMnet14–17 tạo ra nhưng không có subnet | `$nets[14]` trên `[ordered]` dictionary là chỉ số **vị trí**, trả về `$null` | Duyệt `GetEnumerator()` trong [setup-vmnets-lab2.ps1](../scripts/setup-vmnets-lab2.ps1) |
+| Đăng nhập web FW02 sai mật khẩu, console vẫn vào được | VNC của VMware gửi keysym không kèm Shift: chữ hoa và `!@#%` thành chữ thường/số, sai giống nhau ở cả lúc đặt và lúc nhập | `type_text()` giữ Shift; đặt lại mật khẩu root (console mục 3) |
+| Nạp config báo "CSRF token not found" (lúc được lúc không) | Token ngẫu nhiên có `-`/`_`, regex dự phòng chỉ nhận chữ-số | Regex nhận `[A-Za-z0-9_-]` |
+| Tải config/log FW02 bị cụt | Phản hồi chunked lớn bị cắt | Tải lại tới khi parse được; đọc log tối đa 100 dòng |
+| Không thấy dòng block trong log | Log ngập lượt pass mặc định của chính firewall (DNS/NTP), 100 dòng chỉ vài giây | `nologdefaultpass`: vẫn log mọi lượt chặn, bỏ log pass mặc định |
+| Ubuntu autoinstall dừng | Thiếu tham số `autoinstall` trên kernel → hỏi "Continue with autoinstall?" | Gõ `yes` qua VNC |
 
 ---
 
