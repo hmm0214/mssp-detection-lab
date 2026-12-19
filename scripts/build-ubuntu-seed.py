@@ -18,9 +18,8 @@ BASE_PKGS = ["open-vm-tools", "curl", "jq", "ca-certificates", "docker.io", "doc
 
 # name: MAC (matches lab2vm.py), interface name, address, gateway, extra packages, extra late-commands
 HOSTS = {
-    "SOC-ELK01": ("00:50:56:3b:10:00", "soc0", "10.20.30.10/24", "10.20.30.254", [],
-                  # Elasticsearch refuses to start with the default mmap count
-                  ["echo 'vm.max_map_count=262144' > /target/etc/sysctl.d/99-elastic.conf"]),
+    # Elasticsearch needs vm.max_map_count >= 262144; Ubuntu 24.04 already defaults to 1048576
+    "SOC-ELK01": ("00:50:56:3b:10:00", "soc0", "10.20.30.10/24", "10.20.30.254", [], []),
     "SOC-SVC01": ("00:50:56:3b:20:00", "soc0", "10.20.30.20/24", "10.20.30.254", [], []),
     "MK-WEB01": ("00:50:56:3b:40:00", "cust0", "10.22.10.10/24", "10.22.10.254",
                  ["auditd", "audispd-plugins"],
