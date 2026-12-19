@@ -46,7 +46,7 @@ def main(name: str, dst: str) -> None:
     assert h.startswith("$6$")
     host = name.lower()
     extra = "\n".join(f"    - {c}" for c in late)
-    ud = open(os.path.join(REPO, "configs", "ubuntu", "user-data.tpl"), encoding="utf-8").read()
+    ud = open(os.path.join(REPO, "configs", "ubuntu", "user-data.tpl"), encoding="utf-8").read().replace("\r\n", "\n")
     for k, v in {"__HOSTNAME__": host, "__USER__": e["LAB_LINUX_USER"], "__PASSWORD_HASH__": h,
                  "__MAC__": mac, "__IFNAME__": ifname, "__ADDRESS__": addr, "__GATEWAY__": gw,
                  "__PACKAGES__": ", ".join(BASE_PKGS + pkgs), "__EXTRA_LATE__": extra}.items():
