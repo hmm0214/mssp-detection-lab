@@ -1,0 +1,6 @@
+# Host-side tools to build and drive lab 2 VMs (not needed by CI)
+pycdlib>=1.14
+vncdotool>=1.2
+paramiko>=3.4
+requests>=2.32
+pypsrp>=0.8
