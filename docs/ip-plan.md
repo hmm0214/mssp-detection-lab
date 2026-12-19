@@ -27,14 +27,14 @@ Thư mục VM gợi ý: `Documents\Virtual Machines\LAB2\`. Disk luôn để **t
 | FW02 | tất cả | WAN DHCP · `.254` mỗi zone | OPNsense 26.7 | 1 | 1.5 GB | 16 GB | 1 |
 | SOC-ELK01 | SOC | 10.20.30.10 | Ubuntu Server 24.04 + Docker | 4 | 8 GB | 80 GB | 1–2 |
 | SOC-SVC01 | SOC | 10.20.30.20 | Ubuntu Server 24.04 (Splunk + MISP) | 2 | 5 GB | 50 GB | 1, 3–4 |
-| LR-DC01 | CUST-A | 10.21.10.10 | Windows Server 2022 Eval (linked clone) | 2 | 3 GB | 60 GB | 1 |
-| LR-WS01 | CUST-A | 10.21.10.21 | Windows 11 Enterprise Eval (linked clone) | 2 | 3 GB | 64 GB | 1 |
+| LR-DC01 | CUST-A | 10.21.10.10 | Windows Server 2022 Eval | 2 | 3 GB | 60 GB | 1 |
+| LR-WS01 | CUST-A | 10.21.10.21 | Windows 11 Enterprise Eval | 2 | 3 GB | 64 GB | 1 |
 | LR-WS02 | CUST-A | 10.21.10.22 | Windows 11 (tùy chọn, linked clone) | 2 | 3 GB | 64 GB | 6+ |
 | MK-WEB01 | CUST-B | 10.22.10.10 | Ubuntu Server 24.04 + Docker | 2 | 2 GB | 25 GB | 1 |
 | KALI02 | ATTACK | 10.20.40.10 | Kali Linux (VMware pre-built) | 2 | 2 GB | 40 GB | 6 |
 | *Host Windows* | SOC | 10.20.30.1 | Ollama, ai-triage, GitHub runner | — | — | — | 5, 7 |
 
-**Template** (tạo ở Phase 1, không bật thường xuyên): `TPL-WS2022`, `TPL-WIN11`, `TPL-UBUNTU2404`. Mỗi VM mới là *linked clone* → chỉ tốn vài GB cho phần khác biệt.
+**Cách dựng:** mỗi VM cài thẳng từ ISO bằng cấu hình không cần thao tác (autounattend / Ubuntu autoinstall), xem [phase-01](phase-01-network-tenants.md). Template + *linked clone* chỉ cân nhắc khi thêm máy cùng loại (LR-WS02).
 
 ## Ước tính tài nguyên (máy 32 GB RAM)
 | Profile | VM bật | RAM |
@@ -45,7 +45,7 @@ Thư mục VM gợi ý: `Documents\Virtual Machines\LAB2\`. Disk luôn để **t
 
 - **Không chạy cùng lúc với lab 1 (wazuh-soc-lab).** Tắt (hoặc suspend) toàn bộ VM lab 1 trước khi bật lab 2.
 - Ollama dùng VRAM của RTX A3000 (6 GB) + ~2 GB RAM host. Khi chạy Phase 7 nên dùng profile Core.
-- Disk thực tế: ~85–100 GB nhờ linked clone + thin disk. Kiểm tra dung lượng trống trước mỗi phase.
+- Disk thực tế: ~85–100 GB nhờ thin disk. Kiểm tra dung lượng trống trước mỗi phase.
 
 ## Ma trận firewall (FW02)
 | Từ \ Đến | SOC | CUST-A | CUST-B | ATTACK | Internet |

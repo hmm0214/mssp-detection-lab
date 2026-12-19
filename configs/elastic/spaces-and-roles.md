@@ -4,7 +4,7 @@ Created in Phase 2 (Stack Management → Spaces / Roles). Kept here as the sourc
 
 | Space | Who | Data it can read |
 |---|---|---|
-| `mssp-soc` | MSSP analysts (you) | `logs-*-lotus`, `logs-*-mekong`, `logs-*-mssp`, alerts of all tenants. Detection rules run here. |
+| `mssp-soc` | MSSP analysts | `logs-*-lotus`, `logs-*-mekong`, `logs-*-mssp`, alerts of all tenants. Detection rules run here. |
 | `lotus` | Lotus Retail customer view | `logs-*-lotus` only |
 | `mekong` | Mekong Logistics customer view | `logs-*-mekong` only |
 

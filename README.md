@@ -2,7 +2,7 @@
 
 A self-built **Managed Security Service Provider (MSSP)** lab: one SOC team monitors two fictional customers with an EDR, two SIEMs and threat intelligence. Detections are managed as code with CI tests, and a local LLM drafts alert triage that a human analyst has to verify.
 
-> Status: 🚧 In progress — detection pipeline, AI triage service and playbooks are built and tested in CI; lab infrastructure is being deployed. See [Roadmap](#roadmap).
+> Status: 🚧 In progress — network, firewall and both customer environments are deployed and verified (Phase 1); detection pipeline, AI triage service and playbooks are built and tested in CI; SIEM deployment is next. See [Roadmap](#roadmap).
 
 ## At a glance
 
@@ -12,10 +12,11 @@ A self-built **Managed Security Service Provider (MSSP)** lab: one SOC team moni
 | Tests | Every rule has positive **and** negative sample events; CI fails if a rule has no samples or matches a negative |
 | Targets | Each rule is built into a tenant-scoped **Kibana ES\|QL rule** and a **Splunk scheduled alert** |
 | AI triage | Local LLM with JSON-schema output, grounding check against the alert, human-labelled evaluation |
-| Process | 5 NIST SP 800-61 playbooks with per-tenant containment rules, SLA P1–P4, handover and report templates | · Companion to my first lab, [wazuh-soc-lab](https://github.com/hmm0214/wazuh-soc-lab) (Wazuh, AD, OPNsense/Suricata, SOAR, AWS CloudTrail).
+| Process | 5 NIST SP 800-61 playbooks with per-tenant containment rules, SLA P1–P4, handover and report templates |
 
-## Why this lab
+Companion to my first lab, [wazuh-soc-lab](https://github.com/hmm0214/wazuh-soc-lab) (Wazuh, AD, OPNsense/Suricata, SOAR, AWS CloudTrail).
 
+## Scope
 
 | Capability | Where it is in this lab |
 |---|---|
@@ -103,7 +104,7 @@ Everything runs locally at zero cloud cost.
 
 | # | Phase | Deliverable | Status |
 |---|---|---|---|
-| 0 | Foundations & MSSP design | IP plan, tenant profiles, SLA, log-source matrix | ⬜ |
+| 0 | Foundations & MSSP design | IP plan, tenant profiles, SLA, log-source matrix | ✅ [ip-plan](docs/ip-plan.md) · [tenants](docs/tenants.md) |
 | 1 | [Network + tenants](docs/phase-01-network-tenants.md) | OPNsense, AD for Lotus Retail, web stack for Mekong Logistics | ✅ built from CLI, 10/10 checks incl. tenant isolation |
 | 2 | Elastic Security + EDR | Fleet, Elastic Defend, per-tenant Spaces | ⬜ config ready |
 | 3 | Splunk | Per-tenant indexes, SPL dashboards & alerts | ⬜ config ready |
