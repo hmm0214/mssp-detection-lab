@@ -106,7 +106,7 @@ Everything runs locally at zero cloud cost.
 |---|---|---|---|
 | 0 | Foundations & MSSP design | IP plan, tenant profiles, SLA, log-source matrix | ✅ [ip-plan](docs/ip-plan.md) · [tenants](docs/tenants.md) |
 | 1 | [Network + tenants](docs/phase-01-network-tenants.md) | OPNsense, AD for Lotus Retail, web stack for Mekong Logistics | ✅ built from CLI, 10/10 checks incl. tenant isolation |
-| 2 | Elastic Security + EDR | Fleet, Elastic Defend, per-tenant Spaces | ⬜ config ready |
+| 2 | [Elastic Security + EDR](docs/phase-02-elastic-edr.md) | Fleet, Elastic Defend, per-tenant Spaces | ⬜ config ready |
 | 3 | Splunk | Per-tenant indexes, SPL dashboards & alerts | ⬜ config ready |
 | 4 | Threat intelligence | MISP → indicator-match in both SIEMs | ⬜ |
 | 5 | Detection-as-Code | CI/CD pipeline, 25+ tested rules | 🟡 pipeline + 19 rules done, deploy pending lab |
