@@ -48,14 +48,15 @@ if (-not $PSCmdlet.ShouldProcess('VMnet14-17', 'create host-only networks')) {
 Get-Process vmnetcfg -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Seconds 1
 
-foreach ($n in $nets.Keys) {
-    $net = "vmnet$n"
+# Iterate entries: $nets[14] on an [ordered] dictionary is a POSITIONAL index (-> $null), not the key 14
+foreach ($e in $nets.GetEnumerator()) {
+    $net = "vmnet$($e.Key)"
     Invoke-Vnetlib @('add', 'vnet', $net)
-    Invoke-Vnetlib @('set', 'vnet', $net, 'addr', $nets[$n].Subnet)
+    Invoke-Vnetlib @('set', 'vnet', $net, 'addr', $e.Value.Subnet)
     Invoke-Vnetlib @('set', 'vnet', $net, 'mask', '255.255.255.0')
-    if ($nets[$n].HostIP) {
+    if ($e.Value.HostIP) {
         Invoke-Vnetlib @('add', 'adapter', $net)
-        Invoke-Vnetlib @('set', 'adapter', $net, 'addr', $nets[$n].HostIP)
+        Invoke-Vnetlib @('set', 'adapter', $net, 'addr', $e.Value.HostIP)
         Invoke-Vnetlib @('set', 'adapter', $net, 'mask', '255.255.255.0')
         Invoke-Vnetlib @('update', 'adapter', $net)
     }
