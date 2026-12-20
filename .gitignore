@@ -41,3 +41,6 @@ ai-triage/labels/*.local.*
 splunk.license
 
 # Public export (scripts/export-public.py), its own git repo
+
+# Lab CA cert (public, but per-install; regenerate per deployment)
+configs/elastic/ca.crt
