@@ -43,12 +43,55 @@ _FIELD = r"(?<![\w.@-])[A-Za-z_@][\w.@-]*"
 _STR = r'"(?:[^"\\]|\\.)*"'
 
 
+def _caseless_regex(literal: str) -> str:
+    """Rewrite an ES|QL rlike pattern literal so that it matches both cases by itself.
+
+    `to_lower(field) rlike "..."` is unreliable in Elasticsearch 9.6: a pattern containing an
+    uppercase letter is folded to false, and an all-lowercase one is pushed down to Lucene as a
+    case-insensitive regexp whose flag covers literal letters but not ranges ([a-z] never
+    matches "B"). So the field is left as is and the pattern spells out both cases: letters
+    become [xX] and every [...] class lists both cases. Escapes are copied verbatim; inside the
+    ES|QL literal a regex escape such as \\d is written as two backslashes plus the character.
+    """
+    p, out, i, n = literal, [], 0, len(literal)
+
+    def escape_len(k: int) -> int:
+        return 3 if p[k + 1] == "\\" and k + 2 < n else 2
+
+    def both(c: str) -> list[str]:
+        return [c.lower(), c.upper()] if c.lower() != c.upper() else [c]
+
+    while i < n:
+        ch = p[i]
+        if ch == "\\" and i + 1 < n:
+            k = escape_len(i)
+            out.append(p[i:i + k]); i += k
+        elif ch == "[":
+            j, body = i + 1, []
+            while j < n and p[j] != "]":
+                if p[j] == "\\" and j + 1 < n:
+                    k = escape_len(j)
+                    body.append(p[j:j + k]); j += k
+                elif j + 2 < n and p[j + 1] == "-" and p[j].isalpha() and p[j + 2].isalpha():
+                    lo, hi = p[j].lower(), p[j + 2].lower()
+                    body += [f"{lo}-{hi}", f"{lo.upper()}-{hi.upper()}"]; j += 3
+                else:
+                    body += both(p[j]); j += 1
+            out.append("[" + "".join(dict.fromkeys(body)) + "]"); i = j + 1
+        else:
+            alts = both(ch)
+            out.append(f"[{''.join(alts)}]" if len(alts) == 2 else ch); i += 1
+    return "".join(out)
+
+
 def caseless_esql(query: str) -> str:
     """Make string comparisons in a pySigma ES|QL query case-insensitive (Sigma semantics)."""
     query = re.sub(rf"(ends_with|starts_with)\(({_FIELD}), ({_STR})\)",
                    lambda m: f"{m[1]}(to_lower({m[2]}), {m[3].lower()})", query)
-    query = re.sub(rf"({_FIELD}) (like|rlike) ({_STR})",
-                   lambda m: f"to_lower({m[1]}) {m[2]} {m[3].lower()}", query)
+    query = re.sub(rf"({_FIELD}) rlike ({_STR})",
+                   lambda m: f"{m[1]} rlike {_caseless_regex(m[2])}", query)
+    query = re.sub(rf"({_FIELD}) like ({_STR})",
+                   lambda m: f"to_lower({m[1]}) like {m[2].lower()}", query)
     query = re.sub(rf"({_FIELD})==({_STR})",
                    lambda m: f"to_lower({m[1]})=={m[2].lower()}", query)
     query = re.sub(rf"({_FIELD}) in \(((?:{_STR}(?:, )?)+)\)",

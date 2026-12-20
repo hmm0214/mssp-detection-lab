@@ -18,6 +18,10 @@ CASES = [
      'where to_lower(group.name) in ("domain admins", "administrators")'),
     ('where url.query like "*say \\"Hi\\"*"',
      'where to_lower(url.query) like "*say \\"hi\\"*"'),
+    # rlike: the pattern itself is made caseless (to_lower + rlike is unreliable in ES 9.6)
+    ('where process.command_line rlike ".*[ ][\\\\-/]Enc[ ]+[A-Za-z0-9+/]{12,}.*"',
+     'where process.command_line rlike ".*[ ][\\\\-/][eE][nN][cC][ ]+[a-zA-Z0-9+/]{12,}.*"'),
+    ('where a rlike "\\\\d+x"', 'where a rlike "\\\\d+[xX]"'),
     # metadata clause and index pattern must not be touched
     ('from logs-*-mekong metadata _id, _index, _version | where a=="B"',
      'from logs-*-mekong metadata _id, _index, _version | where to_lower(a)=="b"'),

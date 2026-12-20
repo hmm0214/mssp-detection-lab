@@ -52,7 +52,8 @@ Trên LR-DC01 và LR-WS01 (PowerShell Admin):
 ```powershell
 Invoke-WebRequest https://download.sysinternals.com/files/Sysmon.zip -OutFile $env:TEMP\Sysmon.zip
 Expand-Archive $env:TEMP\Sysmon.zip C:\Tools\Sysmon -Force
-Invoke-WebRequest https://raw.githubusercontent.com/olafhartong/sysmon-modular/master/sysmonconfig.xml -OutFile C:\Tools\Sysmon\sysmonconfig.xml
+# sysmon-modular publishes merged configs as release assets (no longer on master)
+Invoke-WebRequest https://github.com/olafhartong/sysmon-modular/releases/download/configs-a45dedb13a43/sysmonconfig.xml -OutFile C:\Tools\Sysmon\sysmonconfig.xml
 C:\Tools\Sysmon\Sysmon64.exe -accepteula -i C:\Tools\Sysmon\sysmonconfig.xml
 ```
 Lưu bản config đã dùng vào `configs/sysmon/` (ghi rõ phiên bản/commit). Bật **PowerShell Script Block Logging** bằng GPO trên LR-DC01: *Computer Configuration → Administrative Templates → Windows Components → Windows PowerShell → Turn on PowerShell Script Block Logging*.
@@ -102,3 +103,41 @@ Tạo **API key** cho CI (role `detection_deployer`) và cho AI triage (đọc `
 - **Agent "Unhealthy: certificate signed by unknown authority"** → thiếu `--certificate-authorities` hoặc output Fleet chưa có CA.
 - **Không có `logs-*-lotus`** → quên đổi *Default namespace* của policy; sửa rồi chờ vài phút.
 - **Rule ES\|QL báo lỗi field không tồn tại** → field chưa có dữ liệu nào trong data stream; chạy hoạt động sinh log trước, hoặc so tên field thật trong Discover với `pipeline/pipelines/*.yml` rồi sửa mapping.
+
+---
+
+## Kết quả triển khai (2026-12-20) ✅
+
+Dựng toàn bộ bằng script, không thao tác tay trong Kibana:
+
+| Bước | Công cụ |
+|---|---|
+| Elasticsearch + Kibana 9.6.0 (TLS, Basic) | `configs/elastic/docker-compose.yml` trên SOC-ELK01 `/opt/elastic` |
+| Fleet Server (cert riêng ký bằng CA của lab), output ES có CA | `scripts/elastic-setup.py fleet` |
+| Policy `lotus-windows` (System, Windows, Elastic Defend *Complete EDR*) và `mekong-linux` (System, Nginx, Auditd, Elastic Defend) | `scripts/elastic-setup.py policies` |
+| Space `mssp-soc` / `lotus` / `mekong`, 4 role, 3 user thử, API key cho CI và AI triage | `scripts/elastic-setup.py tenants`, `apikeys` |
+| Sysmon (sysmon-modular, [configs/sysmon](../configs/sysmon)) + Elastic Agent trên LR-DC01, LR-WS01 | `scripts/enroll-windows.py dc01\|ws01` → `scripts/win-edr-setup.ps1` |
+| GPO `LAB-PowerShell-Logging` (Script Block Logging, event 4104) | `configs/lr-dc01/gpo-powershell-logging.ps1` |
+| Elastic Agent trên MK-WEB01 | `scripts/enroll-linux.py web01 mekong-linux` |
+| 2410 prebuilt rule (tắt) + rule *Endpoint Security (Elastic Defend)* bật; 19 rule của lab | Detection Engine API, `pipeline/deploy_elastic.py` |
+
+### Kiểm chứng
+| Kiểm tra | Kết quả |
+|---|---|
+| Fleet | 4 agent online: soc-elk01 (Fleet Server), LR-DC01, LR-WS01, mk-web01 |
+| Data stream đúng namespace | `logs-*-lotus`: system.security, windows.sysmon_operational, windows.powershell_operational, endpoint.events.*; `logs-*-mekong`: nginx.access, auditd.log, system.auth, endpoint.events.* |
+| Defend policy | `lotus-defend` applied = success trên cả 2 máy Windows; Microsoft Defender tự chuyển Passive |
+| PowerShell `-enc` và `-EncodedCommand` | Alert `[lotus] PowerShell Launched With Encoded Command` ×2 |
+| Malware prevention (EICAR) | File bị cách ly khi chạy; *Malware Prevention Alert* ×2 |
+| Web attack vào MK-WEB01 | `[mekong] SQL Injection Patterns…`, `[mekong] Path Traversal Attempt…`, `[mekong] Known Attack Tool User-Agent` |
+| Tenant isolation | `mekong_viewer`: `logs-*-lotus` = 0 bản ghi, `logs-*-mekong` = 12 851; chỉ thấy Space `mekong` |
+| Rule execution | 19/19 rule của lab chạy `succeeded` |
+
+### Lệch so với hướng dẫn và lỗi gặp
+| Vấn đề | Xử lý |
+|---|---|
+| Image 9.6.1 chưa có trên registry dù artifacts API đã liệt kê | Dùng 9.6.0 |
+| sysmon-modular không còn `sysmonconfig.xml` trên `master` | Lấy từ release `configs-a45dedb13a43`, kiểm SHA-256 |
+| Sysmon64/elastic-agent ghi banner ra stderr → WinRM báo lỗi khi `ErrorActionPreference=Stop` | Chạy qua `cmd /c … 2>&1`, xét exit code |
+| Rule encoded PowerShell không bao giờ ra alert dù test offline đạt | ES 9.6 xử lý `to_lower(field) rlike "..."` sai: pattern có chữ hoa bị gập thành false, pattern chữ thường được đẩy xuống Lucene ở chế độ không phân biệt hoa thường nhưng khoảng `[a-z]` không áp dụng → `dwB…` không khớp. `build_rules.py` giờ để nguyên field và viết regex tự không phân biệt hoa thường (`[eE]`, `[a-zA-Z]`); thêm self-test |
+| MK-WEB01 treo kernel (rcu stall) sau khi resume | Reset cứng (`vmrun reset … hard`), container tự lên lại |
