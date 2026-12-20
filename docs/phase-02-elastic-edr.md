@@ -1,7 +1,7 @@
 # Phase 2 — Elastic Security + EDR (Elastic Defend)
 
 **Mục tiêu:** SIEM + EDR chạy thật cho cả 2 khách hàng, dữ liệu tách theo tenant.
-**Máy:** SOC-ELK01 (10.20.30.10). **Cần trước:** Phase 1 xong. **RAM:** profile Core (~16 GB) — tắt lab 1 (wazuh-soc-lab) trước.
+**Máy:** SOC-ELK01 (10.20.30.10). **Cần trước:** Phase 1 xong. **RAM:** profile Core (~16 GB); tắt các VM không thuộc lab trước khi bật.
 
 ---
 
