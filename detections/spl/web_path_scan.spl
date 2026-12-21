@@ -1,0 +1,7 @@
+`comment("Content Discovery Against The Mekong Portal (T1595.003). One client requests many distinct URI paths in a short window (directory brute force or scanners), whatever the HTTP status - the portal is a SPA and answers unknown paths with 200.")`
+index=mekong_web sourcetype=access_combined
+| rex field=uri "^(?<path>[^?]+)"
+| stats count AS hits dc(path) AS paths dc(status) AS codes values(useragent) AS agents min(_time) AS first max(_time) AS last BY clientip
+| where paths>=20
+| eval tenant="mekong", technique="T1595.003", first=strftime(first,"%F %T"), last=strftime(last,"%F %T")
+| sort - paths
