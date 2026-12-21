@@ -44,3 +44,4 @@ splunk.license
 
 # Lab CA cert (public, but per-install; regenerate per deployment)
 configs/elastic/ca.crt
+configs/splunk/ca.crt

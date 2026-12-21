@@ -216,8 +216,51 @@ def build() -> int:
         (BUILD / "splunk" / f"{f.stem}.json").write_text(json.dumps(splunk, indent=2), encoding="utf-8")
         count += 1
 
-    print(f"{count} rule package(s) -> {BUILD.relative_to(ROOT)}/elastic, {BUILD.relative_to(ROOT)}/splunk")
+    native = build_native_spl()
+    print(f"{count} rule package(s) -> {BUILD.relative_to(ROOT)}/elastic, {BUILD.relative_to(ROOT)}/splunk"
+          f" (+{native} native SPL)")
     return 0
+
+
+NATIVE_SPL = ROOT / "detections" / "spl"
+_HEADER = re.compile(r'^`comment\("(?P<title>[^.(]+?)(?: \((?P<tech>T\d{4}(?:\.\d{3})?)\))?\. (?P<rest>.*)"\)`\s*$')
+
+
+def build_native_spl() -> int:
+    """detections/spl/*.spl -> build/splunk/native_<name>.json
+
+    Rules Sigma cannot express (aggregations such as distinct users per source). The first line is
+    `comment("<Title> (Txxxx). <description>")`; the tenant comes from the index the search reads.
+    """
+    n = 0
+    for f in sorted(NATIVE_SPL.glob("*.spl")):
+        lines = f.read_text(encoding="utf-8").strip().splitlines()
+        m = _HEADER.match(lines[0])
+        if not m:
+            raise SystemExit(f"{f.name}: first line must be `comment(\"Title (Txxxx). description\")`")
+        search = "\n".join(lines[1:]).strip()
+        tenant = re.search(r"index=(lotus|mekong)_", search)
+        if not tenant:
+            raise SystemExit(f"{f.name}: search must read a tenant index (lotus_* or mekong_*)")
+        title = m["title"].strip()
+        package = {
+            "name": f"MSSP - {tenant[1]} - {title}",
+            "search": search,
+            "description": f"{m['rest'].strip()} Technique {m['tech'] or 'n/a'}. (native SPL: detections/spl/{f.name})",
+            "is_scheduled": 1,
+            "cron_schedule": "*/5 * * * *",
+            "dispatch.earliest_time": "-10m",
+            "dispatch.latest_time": "now",
+            "alert_type": "number of events",
+            "alert_comparator": "greater than",
+            "alert_threshold": "0",
+            "alert.track": 1,
+            "alert.severity": 4,
+            "alert.suppress": 0,
+        }
+        (BUILD / "splunk" / f"native_{f.stem}.json").write_text(json.dumps(package, indent=2), encoding="utf-8")
+        n += 1
+    return n
 
 
 if __name__ == "__main__":

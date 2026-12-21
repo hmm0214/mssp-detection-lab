@@ -1,0 +1,6 @@
+`comment("Content Discovery Against The Mekong Portal (T1595.003). One client receives many 404 responses for many different paths within 10 minutes (directory brute force, scanners).")`
+index=mekong_web sourcetype=access_combined status=404
+| stats count AS not_found dc(uri_path) AS paths min(_time) AS first max(_time) AS last BY clientip
+| where not_found>=30 AND paths>=20
+| eval tenant="mekong", technique="T1595.003", first=strftime(first,"%F %T"), last=strftime(last,"%F %T")
+| sort - not_found

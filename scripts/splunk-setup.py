@@ -3,12 +3,13 @@
     python scripts/splunk-setup.py install    # .deb install, admin from .env, license, receiving 9997, HTTPS web
     python scripts/splunk-setup.py apps       # mssp_indexes, mssp_roles, mssp_extractions apps (+ restart)
     python scripts/splunk-setup.py users      # tenant test users + API token for rule deployment -> .env
+    python scripts/splunk-setup.py tls        # lab CA + certificate for 8089/8000, CA -> configs/splunk/ca.crt
     python scripts/splunk-setup.py status
 
 Idempotent. Passwords and the token live in .env (SPLUNK_ADMIN_PASSWORD, SPLUNK_USER_*_PASSWORD, SPLUNK_TOKEN).
 The license file is secrets/splunk-developer.lic (gitignored).
-Splunk's management port uses its default self-signed certificate, so REST calls from the laptop skip
-verification; nothing secret crosses an untrusted network (SOC segment only).
+Until the `tls` step has run, splunkd uses its default self-signed certificate and REST calls skip
+verification; afterwards they verify against the lab CA in configs/splunk/ca.crt.
 """
 from __future__ import annotations
 
@@ -90,7 +91,9 @@ def put_text(c, path: str, text: str) -> None:
 
 def rest(method: str, path: str, ok=(200, 201), **kw):
     e = env()
-    r = requests.request(method, MGMT + path, auth=("admin", e["SPLUNK_ADMIN_PASSWORD"]), verify=False,
+    ca = ROOT / "configs" / "splunk" / "ca.crt"
+    r = requests.request(method, MGMT + path, auth=("admin", e["SPLUNK_ADMIN_PASSWORD"]),
+                         verify=str(ca) if ca.exists() else False,
                          timeout=60, params={"output_mode": "json", **kw.pop("params", {})}, **kw)
     if r.status_code not in ok:
         raise SystemExit(f"{method} {path} -> {r.status_code}: {r.text[:500]}")
@@ -190,6 +193,42 @@ def step_users() -> None:
         print("token: in .env")
 
 
+def step_tls() -> None:
+    """Lab CA + certificate for SOC-SVC01 (IP SAN), used by splunkd (8089) and Splunk Web (8000).
+    The CA certificate is copied to configs/splunk/ca.crt (gitignored) for SPLUNK_CA."""
+    c = ssh()
+    d = "/opt/splunk/etc/auth/mssp"
+    if "present" not in run(c, f"sudo test -f {d}/server.pem && echo present || true"):
+        script = (
+            "set -e\n"
+            f"mkdir -p {d}\ncd {d}\n"
+            "openssl req -x509 -newkey rsa:3072 -nodes -days 1825 -subj '/CN=mssp-lab-splunk-ca' -keyout ca.key -out ca.crt 2>/dev/null\n"
+            "openssl req -newkey rsa:2048 -nodes -subj '/CN=soc-svc01' -keyout server.key -out server.csr 2>/dev/null\n"
+            "printf 'subjectAltName=IP:10.20.30.20,DNS:soc-svc01,DNS:localhost,IP:127.0.0.1\\nextendedKeyUsage=serverAuth\\n' > ext.cnf\n"
+            "openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 825 -extfile ext.cnf -out server.crt 2>/dev/null\n"
+            "cat server.crt server.key ca.crt > server.pem\n"
+            "chown -R splunk:splunk . && chmod 600 ca.key server.key server.pem\n")
+        put_text(c, "/opt/splunk-install/mkcert.sh", script)
+        run(c, "sudo bash /opt/splunk-install/mkcert.sh && sudo rm -f /opt/splunk-install/mkcert.sh")
+        print("tls: lab CA and server certificate created")
+    put_text(c, "/opt/splunk/etc/system/local/server.conf.mssp",
+             f"[sslConfig]\nserverCert = {d}/server.pem\nsslRootCAPath = {d}/ca.crt\n")
+    run(c, "sudo sh -c 'cd /opt/splunk/etc/system/local; "
+           "grep -q \"^serverCert = /opt/splunk/etc/auth/mssp\" server.conf || cat server.conf.mssp >> server.conf; "
+           "rm -f server.conf.mssp'")
+    put_text(c, "/opt/splunk/etc/system/local/web.conf",
+             f"[settings]\nenableSplunkWebSSL = true\nserverCert = {d}/server.crt\nprivKeyPath = {d}/server.key\n")
+    sftp = c.open_sftp()
+    run(c, f"sudo cp {d}/ca.crt /tmp/mssp-splunk-ca.crt && sudo chmod 644 /tmp/mssp-splunk-ca.crt")
+    sftp.get("/tmp/mssp-splunk-ca.crt", str(ROOT / "configs" / "splunk" / "ca.crt"))
+    sftp.close()
+    restart(c)
+    r = requests.get(MGMT + "/services/server/info", auth=("admin", env()["SPLUNK_ADMIN_PASSWORD"]),
+                     verify=str(ROOT / "configs" / "splunk" / "ca.crt"), params={"output_mode": "json"}, timeout=30)
+    print("tls: 8089 verified with lab CA ->", r.status_code)
+    env_set("SPLUNK_CA", "configs/splunk/ca.crt")
+
+
 def step_status() -> None:
     info = rest("GET", "/services/server/info")["entry"][0]["content"]
     print("splunk", info["version"], "license", info.get("activeLicenseGroup"), "server", info["serverName"])
@@ -201,4 +240,4 @@ def step_status() -> None:
 
 if __name__ == "__main__":
     step = sys.argv[1] if len(sys.argv) > 1 else ""
-    {"install": step_install, "apps": step_apps, "users": step_users}.get(step, lambda: print(__doc__))()
+    {"install": step_install, "apps": step_apps, "users": step_users, "tls": step_tls}.get(step, lambda: print(__doc__))()
