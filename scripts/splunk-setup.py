@@ -165,6 +165,12 @@ def step_apps() -> None:
         print("app", app, "->", ", ".join(files))
     # make the extractions visible in every app (search, dashboards)
     put_text(c, "/opt/splunk/etc/apps/mssp_extractions/metadata/local.meta", "[]\nexport = system\n")
+    # SOC overview dashboard: a view in the search app, readable by every role
+    dash = (ROOT / "configs" / "splunk" / "dashboard-soc-overview.xml").read_text(encoding="utf-8")
+    put_text(c, "/opt/splunk/etc/apps/search/local/data/ui/views/mssp_soc_overview.xml", dash)
+    put_text(c, "/opt/splunk/etc/apps/search/metadata/local.meta",
+             "[views/mssp_soc_overview]\naccess = read : [ * ], write : [ admin ]\nexport = system\n")
+    print("dashboard -> search/mssp_soc_overview")
     restart(c)
     idx = [x["name"] for x in rest("GET", "/services/data/indexes", params={"count": 0})["entry"]]
     print("tenant indexes:", sorted(i for i in idx if i.startswith(("lotus_", "mekong_", "mssp_"))))

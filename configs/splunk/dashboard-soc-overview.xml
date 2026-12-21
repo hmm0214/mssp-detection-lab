@@ -1,0 +1,87 @@
+<dashboard version="1.1" theme="dark">
+  <label>MSSP SOC Overview</label>
+  <description>Cross-tenant health and detections for the MSSP SOC (Lotus Retail, Mekong Logistics).</description>
+  <row>
+    <panel>
+      <title>Events by index (last 60 min)</title>
+      <chart>
+        <search>
+          <query>index=lotus_* OR index=mekong_* OR index=mssp_* | timechart span=5m count by index</query>
+          <earliest>-60m</earliest><latest>now</latest>
+        </search>
+        <option name="charting.chart">column</option>
+        <option name="charting.chart.stackMode">stacked</option>
+        <option name="charting.legend.placement">right</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>Ingest by tenant / source (last 24h)</title>
+      <table>
+        <search>
+          <query>index=lotus_* OR index=mekong_* OR index=mssp_*
+| eval tenant=case(like(index,"lotus_%"),"Lotus Retail",like(index,"mekong_%"),"Mekong Logistics",1=1,"MSSP")
+| stats count by tenant index sourcetype | sort - count</query>
+          <earliest>-24h</earliest><latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Triggered alerts (last 24h)</title>
+      <table>
+        <search>
+          <query>index=_audit action=alert_fired ss_name="MSSP - *"
+| stats count as fired max(_time) as last by ss_name severity_id
+| eval last=strftime(last,"%F %T") | rename ss_name as "Saved search", severity_id as severity | sort - last</query>
+          <earliest>-24h</earliest><latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Failed domain logons by source (spray signal) — Lotus</title>
+      <table>
+        <search>
+          <query>index=lotus_win sourcetype=XmlWinEventLog source="WinEventLog:Security" (EventCode=4625 OR EventCode=4771)
+| eval src=replace(coalesce(IpAddress,WorkstationName),"^::ffff:","")
+| search src!="-" src!="::1" src!="127.0.0.1"
+| stats count as failed dc(TargetUserName) as users values(TargetUserName) as accounts by src | sort - users</query>
+          <earliest>-24h</earliest><latest>now</latest>
+        </search>
+      </table>
+    </panel>
+    <panel>
+      <title>Web request signals — Mekong portal</title>
+      <table>
+        <search>
+          <query>index=mekong_web sourcetype=access_combined
+| rex field=uri "^(?&lt;path&gt;[^?]+)"
+| stats count as hits dc(path) as paths values(useragent) as agents by clientip | sort - paths</query>
+          <earliest>-24h</earliest><latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Top Sysmon process creations (EventCode 1) — Lotus</title>
+      <table>
+        <search>
+          <query>index=lotus_sysmon EventCode=1 | stats count by Image | sort - count | head 15</query>
+          <earliest>-24h</earliest><latest>now</latest>
+        </search>
+      </table>
+    </panel>
+    <panel>
+      <title>Linux process executions (Sysmon for Linux) — Mekong</title>
+      <table>
+        <search>
+          <query>index=mekong_linux sourcetype=sysmon:linux EventCode=1 | stats count by Image | sort - count | head 15</query>
+          <earliest>-24h</earliest><latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+</dashboard>
