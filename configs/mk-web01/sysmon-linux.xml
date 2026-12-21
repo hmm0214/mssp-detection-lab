@@ -1,0 +1,15 @@
+<!-- Sysmon for Linux on MK-WEB01: process creation and network connections, everything else off.
+     Install: sudo sysmon -accepteula -i sysmon-linux.xml -->
+<Sysmon schemaversion="4.81">
+  <EventFiltering>
+    <RuleGroup name="" groupRelation="or">
+      <ProcessCreate onmatch="exclude"/>
+    </RuleGroup>
+    <RuleGroup name="" groupRelation="or">
+      <NetworkConnect onmatch="exclude">
+        <Image condition="end with">/splunkd</Image>
+        <Image condition="end with">/elastic-agent</Image>
+      </NetworkConnect>
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>
