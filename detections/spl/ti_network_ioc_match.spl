@@ -1,0 +1,7 @@
+`comment("Threat Intel - Connection To Known-Bad IP (T1071). A Lotus host opened a network connection to an IP present in MISP threat intel (to_ids), e.g. attacker infrastructure. Driven by the misp_iocs lookup.")`
+index=lotus_sysmon sourcetype=XmlWinEventLog source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=3
+| lookup misp_iocs indicator AS DestinationIp OUTPUT ioc_type misp_event category tags comment
+| where ioc_type=="ip" AND isnotnull(misp_event)
+| eval tenant="lotus", technique="T1071"
+| stats count min(_time) AS first max(_time) AS last values(Image) AS process values(DestinationPort) AS ports BY Computer DestinationIp misp_event tags
+| eval first=strftime(first,"%F %T"), last=strftime(last,"%F %T")

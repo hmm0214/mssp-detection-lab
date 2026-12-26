@@ -1,0 +1,8 @@
+`comment("Threat Intel - DNS Query To Known-Bad Domain (T1071.004). A Lotus host resolved a domain present in MISP threat intel (to_ids), e.g. a C2 domain. Driven by the misp_iocs lookup refreshed from MISP.")`
+index=lotus_sysmon sourcetype=XmlWinEventLog source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=22
+| eval q=lower(QueryName)
+| lookup misp_iocs indicator AS q OUTPUT ioc_type misp_event category tags comment
+| where ioc_type=="domain" AND isnotnull(misp_event)
+| eval tenant="lotus", technique="T1071.004"
+| stats count min(_time) AS first max(_time) AS last values(Image) AS process BY Computer QueryName misp_event tags
+| eval first=strftime(first,"%F %T"), last=strftime(last,"%F %T")

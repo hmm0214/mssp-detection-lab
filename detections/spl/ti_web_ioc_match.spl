@@ -1,0 +1,7 @@
+`comment("Threat Intel - Web Request From Known-Bad IP (T1071.001). A client IP hitting the Mekong portal is present in MISP threat intel (to_ids). Driven by the misp_iocs lookup refreshed from MISP.")`
+index=mekong_web sourcetype=access_combined
+| lookup misp_iocs indicator AS clientip OUTPUT ioc_type misp_event category tags comment
+| where ioc_type=="ip" AND isnotnull(misp_event)
+| eval tenant="mekong", technique="T1071.001"
+| stats count min(_time) AS first max(_time) AS last values(uri) AS uris values(status) AS statuses BY clientip misp_event tags
+| eval first=strftime(first,"%F %T"), last=strftime(last,"%F %T")
