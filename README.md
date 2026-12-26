@@ -1,5 +1,8 @@
 # MSSP SOC Lab — Detection Engineering & AI-assisted Triage
 
+[![Detection CI](https://github.com/hmm0214/mssp-detection-lab/actions/workflows/detections-ci.yml/badge.svg)](https://github.com/hmm0214/mssp-detection-lab/actions/workflows/detections-ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A self-built **Managed Security Service Provider (MSSP)** lab: one SOC team monitors two fictional customers with an EDR, two SIEMs and threat intelligence. Detections are managed as code with CI tests, and a local LLM drafts alert triage that a human analyst has to verify.
 
 > Status: 🚧 In progress — network, firewall and both customer environments are deployed and verified (Phase 1); detection pipeline, AI triage service and playbooks are built and tested in CI; Elastic Security with EDR (Phase 2) **and** Splunk Enterprise (Phase 3) are both live for both tenants, running the same rules; threat intelligence (Phase 4) is live — MISP feeds indicator-match rules in both SIEMs, verified end to end. See [Roadmap](#roadmap).
@@ -13,6 +16,15 @@ A self-built **Managed Security Service Provider (MSSP)** lab: one SOC team moni
 | Targets | Each rule is built into a tenant-scoped **Kibana ES\|QL rule** and a **Splunk scheduled alert** |
 | AI triage | Local LLM with JSON-schema output, grounding check against the alert, human-labelled evaluation |
 | Process | 5 NIST SP 800-61 playbooks with per-tenant containment rules, SLA P1–P4, handover and report templates |
+
+## Verified end to end
+
+Every phase is validated with a real attack, not only a passing unit test:
+
+- **Tenant isolation** — 10/10 automated checks pass; a viewer scoped to one customer sees zero events from the other, confirmed in both SIEMs and in firewall logs.
+- **Same detections in both SIEMs** — 19 Sigma rules (+ native ES\|QL/SPL) run as Kibana rules and 21 Splunk alerts across 21 ATT&CK techniques; encoded PowerShell, SQL injection, path traversal, content discovery and password spraying all fired on replay.
+- **Threat intelligence** — 18,981 IOCs pulled from MISP feeds into both SIEMs; a DNS lookup to a known-bad C2 domain from a Windows endpoint raised enriched indicator-match alerts (TLP, source MISP event) in Elastic **and** Splunk.
+- **EDR** — Elastic Defend on every endpoint; malware, network and process alerts verified.
 
 Companion to my first lab, [wazuh-soc-lab](https://github.com/hmm0214/wazuh-soc-lab) (Wazuh, AD, OPNsense/Suricata, SOAR, AWS CloudTrail).
 
