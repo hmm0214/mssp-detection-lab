@@ -2,7 +2,7 @@
 
 A self-built **Managed Security Service Provider (MSSP)** lab: one SOC team monitors two fictional customers with an EDR, two SIEMs and threat intelligence. Detections are managed as code with CI tests, and a local LLM drafts alert triage that a human analyst has to verify.
 
-> Status: 🚧 In progress — network, firewall and both customer environments are deployed and verified (Phase 1); detection pipeline, AI triage service and playbooks are built and tested in CI; Elastic Security with EDR (Phase 2) **and** Splunk Enterprise (Phase 3) are both live for both tenants, running the same rules; threat intelligence is next. See [Roadmap](#roadmap).
+> Status: 🚧 In progress — network, firewall and both customer environments are deployed and verified (Phase 1); detection pipeline, AI triage service and playbooks are built and tested in CI; Elastic Security with EDR (Phase 2) **and** Splunk Enterprise (Phase 3) are both live for both tenants, running the same rules; threat intelligence (Phase 4) is live — MISP feeds indicator-match rules in both SIEMs, verified end to end. See [Roadmap](#roadmap).
 
 ## At a glance
 
@@ -91,7 +91,7 @@ Engineering notes from building it:
 |---|---|
 | SIEM | Elastic Security 9.x (Basic), Splunk Enterprise (developer license) |
 | EDR | Elastic Defend, Sysmon |
-| Threat intel | MISP (abuse.ch, CIRCL OSINT feeds) |
+| Threat intel | MISP (CIRCL OSINT, Botvrij.eu feeds) |
 | Detection engineering | Sigma, pySigma, GitHub Actions, ATT&CK Navigator |
 | Adversary emulation | Atomic Red Team, Kali Linux, OWASP Juice Shop |
 | AI | Ollama (local LLM), Python triage service, labelled evaluation set |
@@ -108,7 +108,7 @@ Everything runs locally at zero cloud cost.
 | 1 | [Network + tenants](docs/phase-01-network-tenants.md) | OPNsense, AD for Lotus Retail, web stack for Mekong Logistics | ✅ built from CLI, 10/10 checks incl. tenant isolation |
 | 2 | [Elastic Security + EDR](docs/phase-02-elastic-edr.md) | Fleet, Elastic Defend, per-tenant Spaces | ✅ 4 agents, 19 lab rules live, EDR/web/malware alerts verified, tenant isolation checked |
 | 3 | [Splunk](docs/phase-03-splunk.md) | Per-tenant indexes, SPL dashboards & alerts | ✅ UF on all hosts, 5 tenant indexes, 21 alerts live, SOC dashboard, spray/web/isolation verified |
-| 4 | Threat intelligence | MISP → indicator-match in both SIEMs | ⬜ |
+| 4 | [Threat intelligence](docs/phase-04-threat-intel.md) | MISP → indicator-match in both SIEMs | ✅ MISP + CIRCL/Botvrij feeds (18.9k IOCs), lab IOC event; Splunk lookup + 3 SPL rules, Elastic `logs-ti_misp` + 2 threat_match rules; DNS-to-C2 match verified end to end in both |
 | 5 | Detection-as-Code | CI/CD pipeline, 25+ tested rules | 🟡 pipeline + 19 Sigma + native rules deployed to both SIEMs; CI hardening pending |
 | 6 | Adversary emulation & validation | Attack → detection matrix per tenant | ⬜ |
 | 7 | AI-assisted triage | LLM triage service + accuracy report | 🟡 [service](ai-triage) built & unit-tested, evaluation pending |
