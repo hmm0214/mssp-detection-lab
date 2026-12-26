@@ -18,6 +18,17 @@
 
 Companion to my first lab, [wazuh-soc-lab](https://github.com/hmm0214/wazuh-soc-lab) (Wazuh, AD, OPNsense/Suricata, SOAR, AWS CloudTrail).
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Kibana Security alerts for both customers: threat-intel DNS, encoded PowerShell, malware prevention and a web attack-tool alert](docs/img/ui-kibana-alerts.png) | ![Splunk: the deployed threat-intel rule run over all time, showing the DNS lookup to a known-bad C2 domain enriched with the MISP event and TLP](docs/img/ui-splunk-ti-search.png) |
+| Elastic Security — alerts for both customers (high severity, risk 73) | Splunk — the same DNS→C2 match, enriched from the MISP lookup |
+| ![MISP event holding the lab indicators: a C2 domain, an attacker IP and two file hashes, published with TLP:AMBER](docs/img/ui-misp-event.png) | ![Splunk MSSP SOC Overview dashboard: per-tenant ingest and a password-spray signal](docs/img/ui-splunk-dashboard.png) |
+| MISP — the indicators both SIEMs match against (TLP:AMBER) | Splunk — cross-tenant SOC overview dashboard |
+
+Screenshots are captured by [scripts/capture-screenshots.py](scripts/capture-screenshots.py) (headless Chrome over the DevTools protocol); run it with the matching VM up. The pages show lab IPs and account names, never passwords.
+
 ## Highlights
 
 **1. The same detections running in two SIEMs** · [detections/](detections/sigma/)

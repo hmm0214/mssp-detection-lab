@@ -4,3 +4,4 @@ vncdotool>=1.2
 paramiko>=3.4
 requests>=2.32
 pypsrp>=0.8
+websockets>=12.0
