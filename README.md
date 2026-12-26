@@ -5,7 +5,7 @@
 
 A self-built **Managed Security Service Provider (MSSP)** lab: one SOC team monitors two fictional customers with an EDR, two SIEMs and threat intelligence. Detections are managed as code with CI tests, and a local LLM drafts alert triage that a human analyst has to verify.
 
-> Status: 🚧 In progress — network, firewall and both customer environments are deployed and verified (Phase 1); detection pipeline, AI triage service and playbooks are built and tested in CI; Elastic Security with EDR (Phase 2) **and** Splunk Enterprise (Phase 3) are both live for both tenants, running the same rules; threat intelligence (Phase 4) is live — MISP feeds indicator-match rules in both SIEMs, verified end to end. See [Roadmap](#roadmap).
+> **Live and verified (Phases 1–4):** a two-tenant SOC with isolated network segments, Active Directory and a web stack; Elastic Security + Elastic Defend EDR **and** Splunk Enterprise both running the same detections for both tenants; and MISP threat intelligence feeding indicator-match rules in both SIEMs — the full detection path checked end to end (see [Verified end to end](#verified-end-to-end)). Building next: broader attack→detection validation, an AI-triage accuracy report and SLA metrics (see [Roadmap](#roadmap)).
 
 ## At a glance
 
@@ -14,7 +14,7 @@ A self-built **Managed Security Service Provider (MSSP)** lab: one SOC team moni
 | Detections | **19 Sigma rules** (Windows/AD, Linux, web) + platform-native ES\|QL/SPL rules, **21 ATT&CK techniques** |
 | Tests | Every rule has positive **and** negative sample events; CI fails if a rule has no samples or matches a negative |
 | Targets | Each rule is built into a tenant-scoped **Kibana ES\|QL rule** and a **Splunk scheduled alert** |
-| AI triage | Local LLM with JSON-schema output, grounding check against the alert, human-labelled evaluation |
+| AI triage | Local LLM with JSON-schema output, grounding check against the alert, evaluation harness (precision/recall, hallucination rate) |
 | Process | 5 NIST SP 800-61 playbooks with per-tenant containment rules, SLA P1–P4, handover and report templates |
 
 ## Verified end to end
@@ -38,7 +38,7 @@ Companion to my first lab, [wazuh-soc-lab](https://github.com/hmm0214/wazuh-soc-
 | MSSP / multi-customer operations | 2 tenants, separated Kibana Spaces & Splunk indexes, per-customer SLA and monthly report |
 | Detection engineering, Sigma, ATT&CK | Sigma rules → CI lint + unit tests + conversion → automatic deployment |
 | Detection-as-Code | GitHub Actions pipeline, ATT&CK coverage layer generated on every commit |
-| AI in the SOC (verdict review) | Local LLM triage assistant, every verdict labelled by a human, accuracy measured |
+| AI in the SOC (verdict review) | Local LLM triage assistant with a grounding check; evaluation harness scores precision/recall and hallucination rate against analyst-labelled alerts |
 | IR process (NIST SP 800-61) | Playbooks, shift handover, incident reports per tenant |
 
 ## Architecture
@@ -106,7 +106,7 @@ Engineering notes from building it:
 | Threat intel | MISP (CIRCL OSINT, Botvrij.eu feeds) |
 | Detection engineering | Sigma, pySigma, GitHub Actions, ATT&CK Navigator |
 | Adversary emulation | Atomic Red Team, Kali Linux, OWASP Juice Shop |
-| AI | Ollama (local LLM), Python triage service, labelled evaluation set |
+| AI | Ollama (local LLM), Python triage service, evaluation harness |
 | Network | OPNsense, tenant-isolated segments |
 | Process | NIST SP 800-61, SLA tiers, shift handover, monthly customer reports |
 
@@ -125,7 +125,7 @@ Everything runs locally at zero cloud cost.
 | 6 | Adversary emulation & validation | Attack → detection matrix per tenant | ⬜ |
 | 7 | AI-assisted triage | LLM triage service + accuracy report | 🟡 [service](ai-triage) built & unit-tested, evaluation pending |
 | 8 | MSSP operations | Playbooks, SLA metrics, monthly reports | 🟡 [playbooks](playbooks) written |
-| 9 | Capstone | Multi-tenant incident, two incident reports | ⬜ |
+| 9 | Capstone | Multi-tenant incident, two incident reports | 🟡 two per-tenant incident reports written ([reports](reports)); multi-tenant capstone pending |
 | 10 | Portfolio | Write-ups, metrics, polished repo | ⬜ |
 
 ## Repository layout
