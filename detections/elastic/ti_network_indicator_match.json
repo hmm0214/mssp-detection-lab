@@ -1,0 +1,35 @@
+{
+  "rule_id": "mssp-ti-network-indicator-match",
+  "name": "MSSP - Threat Intel - Network Connection To Known-Bad IP (MISP)",
+  "description": "A monitored endpoint made (or received) a network connection whose peer IP is present on the MISP threat-intel feed (to_ids indicators pulled into logs-ti_misp-*). Indicator Match enriches each alert with the MISP event id, TLP marking and feed tags. Mirrors the Splunk rule ti_network_ioc_match.",
+  "type": "threat_match",
+  "language": "kuery",
+  "query": "destination.ip : * or source.ip : *",
+  "index": [
+    "logs-endpoint.events.network-*",
+    "logs-windows.sysmon_operational-*"
+  ],
+  "threat_index": ["logs-ti_misp-*"],
+  "threat_query": "threat.indicator.type : \"ipv4-addr\"",
+  "threat_mapping": [
+    { "entries": [ { "field": "destination.ip", "type": "mapping", "value": "threat.indicator.ip" } ] },
+    { "entries": [ { "field": "source.ip", "type": "mapping", "value": "threat.indicator.ip" } ] }
+  ],
+  "threat_indicator_path": "threat.indicator",
+  "severity": "high",
+  "risk_score": 73,
+  "from": "now-10m",
+  "interval": "5m",
+  "enabled": true,
+  "max_signals": 100,
+  "tags": ["mssp-soc-lab", "threat-intel", "MISP", "tenant:lotus"],
+  "threat": [
+    {
+      "framework": "MITRE ATT&CK",
+      "tactic": { "id": "TA0011", "name": "Command and Control", "reference": "https://attack.mitre.org/tactics/TA0011/" },
+      "technique": [
+        { "id": "T1071", "name": "Application Layer Protocol", "reference": "https://attack.mitre.org/techniques/T1071/" }
+      ]
+    }
+  ]
+}
