@@ -1,0 +1,28 @@
+title: File Download Via Bitsadmin
+id: e5b7a1f6-4d8c-4bc5-8f6e-3c9d5e4a2eb5
+status: experimental
+description: |
+  bitsadmin.exe /transfer (or /addfile) downloads a file through the Background Intelligent
+  Transfer Service - a living-off-the-land way to pull a payload that survives reboots.
+references:
+  - https://attack.mitre.org/techniques/T1197/
+author: mssp-soc-lab
+date: 2026-12-28
+tags:
+  - attack.stealth
+  - attack.t1197
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    - Image|endswith: '\bitsadmin.exe'
+    - OriginalFileName: 'bitsadmin.exe'
+  selection_cli:
+    CommandLine|contains:
+      - '/transfer'
+      - '/addfile'
+  condition: all of selection_*
+falsepositives:
+  - Rare legitimate software updates scripted through bitsadmin
+level: high

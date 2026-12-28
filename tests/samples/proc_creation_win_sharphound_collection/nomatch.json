@@ -1,0 +1,18 @@
+[
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "CommandLine": "powershell -command Get-ADUser -Filter * -Properties MemberOf",
+    "ParentImage": "C:\\Windows\\explorer.exe",
+    "OriginalFileName": "PowerShell.EXE"
+  },
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "Image": "C:\\Windows\\System32\\net.exe",
+    "CommandLine": "net group \"Domain Admins\" /domain",
+    "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+    "OriginalFileName": "net.exe"
+  }
+]

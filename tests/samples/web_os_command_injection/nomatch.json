@@ -1,0 +1,20 @@
+[
+  {
+    "host": "mk-web01",
+    "c-ip": "10.20.40.10",
+    "cs-method": "GET",
+    "cs-uri-stem": "/rest/products/search",
+    "cs-uri-query": "q=apple%20juice",
+    "cs-user-agent": "Mozilla/5.0",
+    "sc-status": 200
+  },
+  {
+    "host": "mk-web01",
+    "c-ip": "10.20.40.10",
+    "cs-method": "POST",
+    "cs-uri-stem": "/rest/user/login",
+    "cs-uri-query": "email=admin@mekong.test",
+    "cs-user-agent": "Mozilla/5.0",
+    "sc-status": 200
+  }
+]

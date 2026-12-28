@@ -1,0 +1,31 @@
+title: Remote Payload Piped To A Shell
+id: f6c8b2a7-5e9d-4cd6-9a7f-4d0e6f5b3fc6
+status: experimental
+description: |
+  A download tool (curl/wget) piped straight into a shell - curl ... | bash - runs remote code
+  without ever writing it to disk. Common first stage after a web exploit on the Mekong portal.
+references:
+  - https://attack.mitre.org/techniques/T1059/004/
+author: mssp-soc-lab
+date: 2026-12-28
+tags:
+  - attack.execution
+  - attack.t1059.004
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_download:
+    CommandLine|contains:
+      - 'curl'
+      - 'wget'
+  selection_pipe:
+    CommandLine|contains:
+      - '| bash'
+      - '|bash'
+      - '| sh'
+      - '|sh'
+  condition: all of selection_*
+falsepositives:
+  - A command that pipes a download into an unrelated tool whose name starts with "sh" (e.g. sha256sum)
+level: critical

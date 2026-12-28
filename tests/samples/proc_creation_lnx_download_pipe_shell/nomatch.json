@@ -1,0 +1,14 @@
+[
+  {
+    "host": "mk-web01",
+    "Image": "/usr/bin/curl",
+    "CommandLine": "curl -s http://registry.internal/api/health -o /tmp/health.json",
+    "ParentImage": "/usr/bin/bash"
+  },
+  {
+    "host": "mk-web01",
+    "Image": "/usr/bin/apt-get",
+    "CommandLine": "apt-get update",
+    "ParentImage": "/usr/bin/bash"
+  }
+]

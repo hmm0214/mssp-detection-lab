@@ -1,0 +1,18 @@
+[
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "Image": "C:\\Windows\\System32\\schtasks.exe",
+    "CommandLine": "schtasks.exe /create /tn WindowsUpdater /tr \"powershell -nop -w hidden -enc SQBFAFgA\" /sc onlogon /ru system",
+    "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+    "OriginalFileName": "schtasks.exe"
+  },
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "Image": "C:\\Windows\\System32\\schtasks.exe",
+    "CommandLine": "schtasks /create /tn \"Updater\" /tr C:\\Users\\Public\\p.exe /sc minute /mo 5",
+    "ParentImage": "C:\\Windows\\explorer.exe",
+    "OriginalFileName": "schtasks.exe"
+  }
+]

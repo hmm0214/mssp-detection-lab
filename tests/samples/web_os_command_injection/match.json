@@ -1,0 +1,29 @@
+[
+  {
+    "host": "mk-web01",
+    "c-ip": "10.20.40.10",
+    "cs-method": "GET",
+    "cs-uri-stem": "/rest/products/search",
+    "cs-uri-query": "q=apple;id",
+    "cs-user-agent": "curl/8.5.0",
+    "sc-status": 200
+  },
+  {
+    "host": "mk-web01",
+    "c-ip": "10.20.40.10",
+    "cs-method": "GET",
+    "cs-uri-stem": "/ftp",
+    "cs-uri-query": "file=package.json.bak%3Bcat%20/etc/passwd",
+    "cs-user-agent": "Mozilla/5.0",
+    "sc-status": 200
+  },
+  {
+    "host": "mk-web01",
+    "c-ip": "10.20.40.10",
+    "cs-method": "GET",
+    "cs-uri-stem": "/rest/track-order",
+    "cs-uri-query": "id=$(whoami)",
+    "cs-user-agent": "Mozilla/5.0",
+    "sc-status": 500
+  }
+]

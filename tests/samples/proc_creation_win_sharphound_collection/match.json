@@ -1,0 +1,18 @@
+[
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "Image": "C:\\Users\\Public\\SharpHound.exe",
+    "CommandLine": "SharpHound.exe -c All -d lotus.internal --outputdirectory C:\\Users\\Public",
+    "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+    "OriginalFileName": "SharpHound.exe"
+  },
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "CommandLine": "powershell -nop -exec bypass Invoke-BloodHound -CollectionMethod All -Domain lotus.internal",
+    "ParentImage": "C:\\Windows\\explorer.exe",
+    "OriginalFileName": "PowerShell.EXE"
+  }
+]

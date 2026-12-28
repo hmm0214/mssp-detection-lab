@@ -1,0 +1,29 @@
+title: Regsvr32 Loading A Remote Scriptlet
+id: c3f5e9d4-2b6a-4fa3-8d4c-1a7b3c2e0c93
+status: experimental
+description: |
+  regsvr32.exe loading a remote scriptlet (the "Squiblydoo" technique): a signed binary is
+  abused to download and run a .sct scriptlet, bypassing application control.
+references:
+  - https://attack.mitre.org/techniques/T1218/010/
+author: mssp-soc-lab
+date: 2026-12-28
+tags:
+  - attack.stealth
+  - attack.t1218.010
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    - Image|endswith: '\regsvr32.exe'
+    - OriginalFileName: 'REGSVR32.EXE'
+  selection_cli:
+    CommandLine|contains:
+      - 'scrobj'
+      - '/i:http'
+      - '/i:ftp'
+  condition: all of selection_*
+falsepositives:
+  - Rare legitimate software that registers scriptlet COM objects
+level: high

