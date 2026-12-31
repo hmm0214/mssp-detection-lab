@@ -46,3 +46,4 @@ splunk.license
 configs/elastic/ca.crt
 configs/splunk/ca.crt
 emulation/runs/
+reports/.validation-state.json

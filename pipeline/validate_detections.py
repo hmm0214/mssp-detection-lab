@@ -123,8 +123,12 @@ def newest_run() -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Validate emulated attacks are detected in both SIEMs.")
     ap.add_argument("--run", default=None, help="run log (default: newest in emulation/runs/)")
+    ap.add_argument("--siem", choices=["both", "elastic", "splunk"], default="both",
+                    help="which SIEM(s) to query this pass (for RAM-staged runs; results merge into state)")
+    ap.add_argument("--reset", action="store_true", help="clear merged state before this pass")
     ap.add_argument("--matrix", default=os.path.join(ROOT, "reports", "validation-matrix.md"))
     ap.add_argument("--layer", default=os.path.join(ROOT, "attack-navigator", "tested.json"))
+    ap.add_argument("--state", default=os.path.join(ROOT, "reports", ".validation-state.json"))
     args = ap.parse_args()
 
     run_path = args.run or newest_run()
@@ -139,35 +143,40 @@ def main() -> int:
     w_end = max(ends) + dt.timedelta(seconds=PAD_AFTER)
     iso_start, iso_end = w_start.strftime("%Y-%m-%dT%H:%M:%SZ"), w_end.strftime("%Y-%m-%dT%H:%M:%SZ")
     ep_start, ep_end = int(w_start.timestamp()), int(w_end.timestamp())
-    print(f"run: {os.path.relpath(run_path, ROOT)}   window: {iso_start} .. {iso_end}\n")
+    print(f"run: {os.path.relpath(run_path, ROOT)}   window: {iso_start} .. {iso_end}   siem: {args.siem}\n")
+
+    # merged state keyed by step id, so results from RAM-staged passes accumulate into one matrix
+    state = {"steps": {}}
+    if not args.reset and os.path.exists(args.state):
+        state = json.load(open(args.state, encoding="utf-8"))
 
     ctx = ssl_ctx(env.get("SPLUNK_CA"))
-    rows, tech = [], {}
     for s in run["steps"]:
         executed = s.get("rc") is not None and not run.get("dry_run")
         e_pkg, s_pkg = load_pkg("elastic", s["expected_rule"]), load_pkg("splunk", s["expected_rule"])
-        e_hit = s_hit = None
+        prev = state["steps"].get(s["id"], {})
+        rec = {"id": s["id"], "technique": s["technique"], "tenant": s["tenant"], "reliability": s.get("reliability"),
+               "expected_rule": s["expected_rule"], "executed": executed or prev.get("executed", False),
+               "e_hit": prev.get("e_hit"), "s_hit": prev.get("s_hit")}
         if executed:
             print(f"check {s['id']} -> {s['expected_rule']}")
-            if e_pkg:
-                e_hit = esql_hits(env, ctx, e_pkg["query"], iso_start, iso_end)
-            if s_pkg:
-                s_hit = splunk_hits(env, ctx, s_pkg["search"], ep_start, ep_end)
-        rows.append({**s, "executed": executed, "e_hit": e_hit, "s_hit": s_hit,
-                     "e_name": (e_pkg or {}).get("name"), "s_name": (s_pkg or {}).get("name")})
-        for t in (s["technique"] if isinstance(s["technique"], list) else [s["technique"]]):
-            score = (1 if e_hit else 0) + (1 if s_hit else 0)
-            prev = tech.get(t, {"score": -1})
-            if score > prev["score"]:
-                tech[t] = {"score": score, "step": s["id"], "e": e_hit, "s": s_hit, "exec": executed}
+            if e_pkg and args.siem in ("both", "elastic"):
+                rec["e_hit"] = esql_hits(env, ctx, e_pkg["query"], iso_start, iso_end)
+            if s_pkg and args.siem in ("both", "splunk"):
+                rec["s_hit"] = splunk_hits(env, ctx, s_pkg["search"], ep_start, ep_end)
+        state["steps"][s["id"]] = rec
 
-    write_matrix(args.matrix, run_path, iso_start, iso_end, rows)
-    write_layer(args.layer, tech)
+    os.makedirs(os.path.dirname(args.state), exist_ok=True)
+    json.dump(state, open(args.state, "w", encoding="utf-8"), indent=2)
 
-    det = sum(1 for r in rows if r["executed"] and (r["e_hit"] or r["s_hit"]))
-    ex = sum(1 for r in rows if r["executed"])
-    both = sum(1 for r in rows if r["executed"] and r["e_hit"] and r["s_hit"])
-    print(f"\nexecuted {ex}/{len(rows)} step(s); detected in >=1 SIEM {det}/{ex}; in both {both}/{ex}")
+    steps = list(state["steps"].values())
+    write_matrix(args.matrix, iso_start, iso_end, steps)
+    write_layer(args.layer, steps)
+
+    ex = [r for r in steps if r["executed"]]
+    det = sum(1 for r in ex if r["e_hit"] or r["s_hit"])
+    both = sum(1 for r in ex if r["e_hit"] and r["s_hit"])
+    print(f"\nexecuted {len(ex)}/{len(steps)} step(s); detected in >=1 SIEM {det}/{len(ex)}; in both {both}/{len(ex)}")
     print(f"matrix -> {os.path.relpath(args.matrix, ROOT)}   layer -> {os.path.relpath(args.layer, ROOT)}")
     return 0
 
@@ -180,19 +189,19 @@ def cell(hit, executed) -> str:
     return "✅" if hit else "❌"
 
 
-def write_matrix(path, run_path, start, end, rows) -> None:
+def write_matrix(path, start, end, steps) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    ex = [r for r in rows if r["executed"]]
+    ex = [r for r in steps if r["executed"]]
     det = [r for r in ex if r["e_hit"] or r["s_hit"]]
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("# Detection validation matrix\n\n")
-        fh.write(f"Run `{os.path.basename(run_path)}` · window `{start}` .. `{end}`\n\n")
+        fh.write(f"Emulation window `{start}` .. `{end}`\n\n")
         fh.write(f"**{len(det)}/{len(ex)}** executed steps detected in at least one SIEM; ")
         fh.write(f"**{sum(1 for r in ex if r['e_hit'] and r['s_hit'])}/{len(ex)}** in both. ")
-        fh.write("Each cell re-runs the deployed detection over the run window.\n\n")
+        fh.write("Each cell re-runs the deployed detection over the emulation window.\n\n")
         fh.write("| Technique | Tenant | Emulated step | Reliability | Elastic | Splunk | Rule |\n")
         fh.write("|---|---|---|---|:--:|:--:|---|\n")
-        for r in rows:
+        for r in steps:
             techs = "/".join(r["technique"] if isinstance(r["technique"], list) else [r["technique"]])
             fh.write(f"| {techs} | {r['tenant']} | {r['id']} | {r.get('reliability','')} | "
                      f"{cell(r['e_hit'], r['executed'])} | {cell(r['s_hit'], r['executed'])} | "
@@ -200,8 +209,16 @@ def write_matrix(path, run_path, start, end, rows) -> None:
         fh.write("\n✅ detected · ❌ not detected · ⚠ query error · — step not run (host offline)\n")
 
 
-def write_layer(path, tech) -> None:
+def write_layer(path, steps) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    tech: dict[str, dict] = {}
+    for r in steps:
+        if not r["executed"]:
+            continue
+        score = (1 if r["e_hit"] else 0) + (1 if r["s_hit"] else 0)
+        for t in (r["technique"] if isinstance(r["technique"], list) else [r["technique"]]):
+            if score > tech.get(t, {"score": -1})["score"]:
+                tech[t] = {"score": score, "step": r["id"], "e": r["e_hit"], "s": r["s_hit"]}
     label = {2: "detected in both SIEMs", 1: "detected in one SIEM", 0: "emulated but NOT detected (gap)"}
     layer = {
         "name": "mssp-soc-lab detection validation (tested)",
