@@ -2,7 +2,7 @@
 
 **TL;DR.** A multi-tenant **Managed Security Service Provider (MSSP)** network built from scripts: an OPNsense firewall isolates two fictional customers — one on Active Directory, one on a Dockerised web stack — while a single SOC team monitors both. The same Sigma-based detections run in **two SIEMs at once** (Elastic Security and Splunk Enterprise), Elastic Defend provides EDR, and a self-hosted **MISP** feeds indicator-match rules into both platforms. A local LLM drafts alert triage that a human analyst has to verify. Detections are managed as code with CI tests, and tenant isolation is enforced at the network, SIEM and RBAC layers and verified.
 
-**6 lab VMs + an attack host · 4 network zones · 2 customers · 2 SIEMs running one ruleset · 26 Sigma rules + native ES|QL/SPL · positive & negative samples per rule · 26 ATT&CK techniques · ~18,900 MISP IOCs · DNS→C2 match verified end to end · 5 NIST SP 800-61 playbooks · 2 worked incident reports · detection-as-code CI · zero cloud cost**
+**6 lab VMs + an attack host · 4 network zones · 2 customers · 2 SIEMs running one ruleset · 26 Sigma rules + native ES|QL/SPL · positive & negative samples per rule · 26 ATT&CK techniques · ~18,900 MISP IOCs · DNS→C2 match verified end to end · 5 NIST SP 800-61 playbooks · 2 worked incident reports · detection-as-code CI · adversary emulation: 19/22 steps detected in both SIEMs · zero cloud cost**
 
 ## At a glance
 
@@ -12,6 +12,7 @@
 | **Two SIEMs, one ruleset** | Elastic Security and Splunk Enterprise ingest the same telemetry for both customers; every detection is built into a tenant-scoped Kibana rule **and** a Splunk alert. [Elastic + EDR](docs/phase-02-elastic-edr.md) · [Splunk](docs/phase-03-splunk.md) |
 | **Tenant isolation** | Separate network segments, Kibana Spaces and Splunk indexes/roles; 10/10 automated checks confirm a viewer scoped to one customer sees nothing from the other, in both SIEMs and the firewall logs. |
 | **Detection engineering** | [26 Sigma rules](detections/sigma/) with positive **and** negative [sample events](tests/samples/), converted to ES\|QL/SPL and deployed to both SIEMs across 26 ATT&CK techniques; an [ATT&CK coverage layer](attack-navigator/) is regenerated on every commit. See the [detection-as-code guide](docs/phase-05-detection-as-code.md). [detections/](detections/) |
+| **Adversary emulation** | A [purple-team harness](emulation/) replays 22 ATT&CK-mapped actions across both tenants, then re-runs each deployed rule to prove it fires; **19/22 steps detected in both SIEMs**, every gap explained. [Validation matrix](reports/validation-matrix.md) · [guide](docs/phase-06-emulation-validation.md) |
 | **Threat intelligence** | [MISP](docs/phase-04-threat-intel.md) (CIRCL OSINT and Botvrij.eu feeds) supplies ~18,900 IOCs to both SIEMs; indicator-match rules alert on a DNS lookup to a known-bad C2 domain, enriched with the MISP event and TLP. |
 | **AI triage** | A local LLM drafts a verdict with JSON-schema output and a grounding check; an [evaluation harness](ai-triage/) scores precision/recall and hallucination rate against analyst-labelled alerts. |
 | **Process** | 5 NIST SP 800-61 [playbooks](playbooks/) with per-tenant containment and SLA P1–P4, shift-handover and customer-notification templates, and worked [incident reports](reports/). |
